@@ -27,11 +27,11 @@ export default function About() {
             PocketToolskit is a premium collection of browser-based utilities designed for speed, privacy, and ease of use.
           </p>
           <p>
-            Unlike many online tools that upload your files, images, or data to a remote server, every tool in the PocketToolskit runs 100% locally in your browser. This means zero server logs, zero data collection, and instant results.
+            Unlike many online tools that upload your files to a remote server, PocketToolskit tools are designed to run in your browser. Your files are not uploaded to our servers, and results are quick.
           </p>
           <h3>Our Philosophy</h3>
           <ul>
-            <li><strong>Privacy First:</strong> Your data never leaves your device.</li>
+            <li><strong>Privacy First:</strong> Your files are processed on your device.</li>
             <li><strong>Speed:</strong> Local execution means no upload or download times.</li>
             <li><strong>Design:</strong> Tools should feel satisfying and premium to use.</li>
             <li><strong>Accessibility:</strong> Built to be fully bilingual (English & Malayalam).</li>
