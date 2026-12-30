@@ -116,14 +116,6 @@ export const toolsData: ToolItem[] = [
     icon: Calendar,
     color: "bg-pink-500",
   },
-  {
-    id: "speed-tst",
-    title: { en: "Speed Tester", ml: "സ്പീഡ് ടെസ്റ്റർ" },
-    description: { en: "A simulated speed gauge for demonstration. It does not measure your connection.", ml: "ഇത് ഒരു ഡെമോ മാത്രം. നിങ്ങളുടെ യഥാർത്ഥ ഇൻ്റർനെറ്റ് വേഗത അളക്കുന്നില്ല." },
-    category: "Utilities",
-    icon: Gauge,
-    color: "bg-yellow-500",
-  },
   // ── Batch 2 Tools ──
   {
     id: "wa-chat",
@@ -282,7 +274,7 @@ export const toolsData: ToolItem[] = [
   {
     id: "hacker",
     title: { en: "Fake Hacker Simulator & Prank Tool 💻", ml: "ഫേക്ക് ഹാക്കർ സിമുലേറ്റർ & പ്രാങ്ക് ടൂൾ 💻" },
-    description: { en: "Fake hacker terminal with matrix rain, prank link generator & ACCESS GRANTED effects.", ml: "Matrix rain, prank link, ACCESS GRANTED effects — friends-നെ ഞെട്ടിക്കൂ! 😈" },
+    description: { en: "Just for fun: a movie-style hacker screen with matrix rain and prank links. Nothing is really hacked.", ml: "വെറും തമാശയ്ക്ക്: matrix rain, prank link ഉള്ള സിനിമാ സ്റ്റൈൽ ഹാക്കർ സ്ക്രീൻ. ശരിക്കും ഒന്നും ഹാക്ക് ചെയ്യുന്നില്ല." },
     category: "Utilities",
     icon: Terminal,
     color: "bg-emerald-700",

@@ -17,12 +17,12 @@ export const toolGuides: Record<string, ToolGuide> = {
   },
   "yt-thumb": {
     about: [
-      "A thumbnail is the preview picture shown before a YouTube video plays. Paste a watch link or a youtu.be link and this tool finds the video ID and requests the largest preview image from YouTube. If the maximum resolution version does not exist, a smaller one is shown.",
-      "Thumbnails belong to the people who made them. Use this for your own videos, or with the owner's permission. It is not affiliated with or endorsed by YouTube.",
+      "Save the preview picture of a YouTube video in the best size available. Paste a watch link or a youtu.be link, press Extract and download the image.",
+      "It is handy for keeping a copy of your own thumbnails, studying design ideas or preparing your next upload. Thumbnails remain the property of their creators, so please ask permission or give credit before reusing someone else's. This tool is independent and not affiliated with YouTube.",
     ],
     faqs: [
-      ["Why is the image small or missing?", "YouTube does not create a maximum resolution thumbnail for every video, and private or deleted videos may have none."],
-      ["Does it download the video?", "No. It only retrieves the preview image."],
+      ["Why is the image sometimes smaller?", "Not every video has a maximum resolution thumbnail, so the next best size is shown."],
+      ["Can I use any thumbnail I download?", "Your own, yes. For other creators' images, get their permission first, especially for commercial use."],
     ],
   },
   "pdf-conv": {
@@ -93,16 +93,6 @@ export const toolGuides: Record<string, ToolGuide> = {
     faqs: [
       ["What if I was born on 29 February?", "The calculation follows the calendar, but official rules for leap day birthdays vary. Check the rule of the organisation asking."],
       ["Why is no result shown?", "The date of birth must be on or before the comparison date."],
-    ],
-  },
-  "speed-tst": {
-    about: [
-      "Please note: this page is a visual demonstration. It does not measure your internet connection. The download speed and ping shown are randomly generated and should not be used to judge your network or to complain to a provider.",
-      "For a real measurement, use a speed test that transfers data from a server, such as the one offered by your internet provider. Close other downloads first and test more than once.",
-    ],
-    faqs: [
-      ["Are the numbers real?", "No. They are simulated."],
-      ["What affects real speed?", "Signal strength, distance from the router, the number of connected devices and network congestion."],
     ],
   },
   "wa-chat": {
@@ -297,12 +287,12 @@ export const toolGuides: Record<string, ToolGuide> = {
   },
   "hacker": {
     about: [
-      "This is a pretend hacker screen for harmless jokes and short videos. The scrolling text, scans and access messages are animations written in advance. Nothing is hacked and no device, account or file is accessed.",
-      "Use it only on friends who will find it funny, tell them straight away that it is a prank, and never use it to frighten, threaten or ask anyone for money, passwords or codes. Impersonating police or officials is not acceptable.",
+      "Just for fun! Turn your screen into a movie-style hacker terminal with scrolling code, sound and ACCESS GRANTED moments. It is great for pranks between friends, short videos and party laughs.",
+      "Everything you see is an animation made for entertainment. Nothing is actually hacked, and no phone, account or file is touched. For the best laugh, share it with friends who enjoy a joke and tell them it is a prank afterwards.",
     ],
     faqs: [
-      ["Can this hack a phone?", "No. It is only an animation."],
-      ["What if someone is using a screen like this to scare me?", "Do not pay or share any code. In India you can report cyber fraud on the 1930 helpline or at cybercrime.gov.in."],
+      ["Is it safe?", "Yes. It is only an animation and does not access anyone's device or data."],
+      ["How do I prank a friend?", "Type their name, generate the link and send it. Enjoy the reaction, then let them in on the joke."],
     ],
   },
   "tap-speed": {

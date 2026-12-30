@@ -25,7 +25,6 @@ import UnitConverter from '@/pages/tools/UnitConverter';
 import EmiCalculator from '@/pages/tools/EmiCalculator';
 import TextCounter from '@/pages/tools/TextCounter';
 import AgeCalculator from '@/pages/tools/AgeCalculator';
-import SpeedTester from '@/pages/tools/SpeedTester';
 
 // New Tools
 import WhatsAppChat from '@/pages/tools/WhatsAppChat';
@@ -76,7 +75,6 @@ function Router() {
         <Route path="/tools/fin-calc" component={EmiCalculator} />
         <Route path="/tools/text-cnt" component={TextCounter} />
         <Route path="/tools/age-calc" component={AgeCalculator} />
-        <Route path="/tools/speed-tst" component={SpeedTester} />
 
         {/* New Tool Routes */}
         <Route path="/tools/wa-chat" component={WhatsAppChat} />

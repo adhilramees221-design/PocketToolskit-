@@ -25,9 +25,17 @@ export default function Disclaimer() {
         <p>
           Loan, GST, percentage and rate calculators give estimates. They are not financial, tax or legal advice.
         </p>
-        <h3>Simulated and entertainment features</h3>
+        <h3>Fun tools</h3>
         <p>
-          The Speed Tester shows randomly generated figures and does not measure your connection. The hacker screen is an animation and accesses nothing. The flag score and spinning wheels are for fun only.
+          The hacker screen, flag score and spinning wheels are made for fun. The hacker screen is only an animation: nothing is hacked and no device or data is accessed.
+        </p>
+        <h3>Copyright and trademarks</h3>
+        <p>
+          YouTube thumbnails and other content belong to their creators and owners. Our tools help you save
+          and work with files; please use other people's work with their permission or as the law allows.
+          YouTube, WhatsApp and other names are trademarks of their owners, and Pocket Tools Kit is an
+          independent website. If you own content and have a concern, <Link href="/contact">contact us</Link>
+          {" "}and we will look into it.
         </p>
         <h3>Identity documents and payments</h3>
         <p>
