@@ -152,7 +152,7 @@ export default function QrGenerator() {
       {/* ===== GENERATOR ===== */}
       {activeTab === "generator" && (
         <div className="grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-          <div className="space-y-6">
+          <div className="space-y-6 min-w-0">
             <div className="space-y-2">
               <Label htmlFor="text">Content (URL, text, etc.)</Label>
               <Input id="text" placeholder="https://example.com" value={text} onChange={(e) => setText(e.target.value)} className="h-12 text-lg" />
@@ -170,10 +170,10 @@ export default function QrGenerator() {
               </div>
             </div>
           </div>
-          <div className="flex flex-col items-center gap-6 p-8 bg-muted rounded-2xl border shadow-sm">
-            <div className="bg-white p-6 rounded-xl shadow-md border inline-block">
+          <div className="flex flex-col items-center gap-6 p-4 sm:p-8 min-w-0 bg-muted rounded-2xl border shadow-sm">
+            <div className="bg-white p-3 sm:p-6 max-w-full rounded-xl shadow-md border inline-block">
               {title.trim() && <p className="text-center font-bold text-base mb-4 text-gray-800 max-w-[240px] break-words">{title}</p>}
-              <QRCodeSVG value={text || "https://pockettoolskit.com"} size={240} fgColor={color} level="H" includeMargin={false} ref={svgRef} />
+              <QRCodeSVG value={text || "https://pockettoolskit.com"} size={240} fgColor={color} level="H" includeMargin={false} ref={svgRef} className="max-w-full h-auto" />
             </div>
             <Button onClick={handleDownload} disabled={!text} size="lg" className="w-full gap-2 font-semibold">
               <Download className="h-5 w-5" /> Download PNG
