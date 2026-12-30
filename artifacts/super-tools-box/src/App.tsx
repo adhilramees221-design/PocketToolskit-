@@ -11,6 +11,9 @@ import Home from '@/pages/Home';
 import About from '@/pages/About';
 import Privacy from '@/pages/Privacy';
 import Contact from '@/pages/Contact';
+import Terms from '@/pages/Terms';
+import Disclaimer from '@/pages/Disclaimer';
+import { PageMeta } from '@/components/PageMeta';
 
 // Original Tools
 import ImageCompressor from '@/pages/tools/ImageCompressor';
@@ -60,6 +63,8 @@ function Router() {
         <Route path="/privacy" component={Privacy} />
         <Route path="/contact" component={Contact} />
         <Route path="/tools" component={Home} />
+        <Route path="/terms" component={Terms} />
+        <Route path="/disclaimer" component={Disclaimer} />
 
         {/* Original Tool Routes */}
         <Route path="/tools/img-comp" component={ImageCompressor} />
@@ -111,6 +116,7 @@ function App() {
       <TooltipProvider>
         <AppProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <PageMeta />
             <Router />
           </WouterRouter>
           <Toaster />

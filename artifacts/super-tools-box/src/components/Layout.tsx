@@ -4,6 +4,7 @@ import { Moon, Sun, Globe } from "lucide-react";
 import { useAppContext } from "@/context/AppContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Button } from "@/components/ui/button";
+import { HomeInfo } from "@/components/HomeInfo";
 
 export function Layout({ children }: { children: ReactNode }) {
   const { theme, setTheme, language, setLanguage } = useAppContext();
@@ -64,15 +65,18 @@ export function Layout({ children }: { children: ReactNode }) {
       
       <main className="flex-1">
         {children}
+        {(location === "/" || location === "/tools") && <HomeInfo />}
       </main>
       
       <footer className="border-t bg-muted/50 py-8 mt-16">
         <div className="container mx-auto px-4 text-center text-muted-foreground flex flex-col items-center justify-center gap-4">
-          <div className="flex gap-4 mb-2">
+          <div className="flex flex-wrap justify-center gap-4 mb-2">
             <Link href="/" className="hover:text-primary transition-colors">{t("nav.home")}</Link>
             <Link href="/about" className="hover:text-primary transition-colors">{t("nav.about")}</Link>
             <Link href="/privacy" className="hover:text-primary transition-colors">{t("nav.privacy")}</Link>
             <Link href="/contact" className="hover:text-primary transition-colors">{t("nav.contact")}</Link>
+            <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
+            <Link href="/disclaimer" className="hover:text-primary transition-colors">Disclaimer</Link>
           </div>
           <p className="text-sm">{t("footer.text")}</p>
         </div>

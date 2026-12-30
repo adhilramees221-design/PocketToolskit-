@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { ArrowLeft, Info } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toolsData } from "@/data/tools";
+import { ToolGuide } from "@/components/ToolGuide";
 import { useAppContext } from "@/context/AppContext";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
@@ -71,6 +72,8 @@ export function ToolLayout({ children, instructions, toolId }: ToolLayoutProps) 
             </CollapsibleContent>
           </Collapsible>
         )}
+
+        <ToolGuide toolId={toolId} />
       </motion.div>
     </div>
   );

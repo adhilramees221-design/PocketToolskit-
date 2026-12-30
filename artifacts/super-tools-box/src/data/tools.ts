@@ -119,7 +119,7 @@ export const toolsData: ToolItem[] = [
   {
     id: "speed-tst",
     title: { en: "Speed Tester", ml: "സ്പീഡ് ടെസ്റ്റർ" },
-    description: { en: "Check your internet connection speed.", ml: "നിങ്ങളുടെ ഇൻ്റർനെറ്റ് വേഗത പരിശോധിക്കുക." },
+    description: { en: "A simulated speed gauge for demonstration. It does not measure your connection.", ml: "ഇത് ഒരു ഡെമോ മാത്രം. നിങ്ങളുടെ യഥാർത്ഥ ഇൻ്റർനെറ്റ് വേഗത അളക്കുന്നില്ല." },
     category: "Utilities",
     icon: Gauge,
     color: "bg-yellow-500",
