@@ -287,12 +287,12 @@ export const toolGuides: Record<string, ToolGuide> = {
   },
   "hacker": {
     about: [
-      "Just for fun! Turn your screen into a movie-style hacker terminal with scrolling code, sound and ACCESS GRANTED moments. It is great for pranks between friends, short videos and party laughs.",
-      "Everything you see is an animation made for entertainment. Nothing is actually hacked, and no phone, account or file is touched. For the best laugh, share it with friends who enjoy a joke and tell them it is a prank afterwards.",
+      "Give your screen the look of a computer scene from a film, with scrolling code, sound and ACCESS GRANTED or ACCESS DENIED messages. It suits short videos, stage plays, themed parties and a quick laugh with friends.",
+      "This is a simulation made for entertainment. All the text is written in advance. No phone, account, camera or file is accessed, and a shared link ends with a note saying that it was only for fun. Please share it only with people who will enjoy the joke.",
     ],
     faqs: [
-      ["Is it safe?", "Yes. It is only an animation and does not access anyone's device or data."],
-      ["How do I prank a friend?", "Type their name, generate the link and send it. Enjoy the reaction, then let them in on the joke."],
+      ["Is it safe to open?", "Yes. It is an animation with sound and does not read anything from the device."],
+      ["Can I use it in a video?", "Yes. Use the Fullscreen button, choose a colour and turn on Auto Type for continuous scrolling text."],
     ],
   },
   "tap-speed": {

@@ -101,6 +101,8 @@ export default defineConfig(async () => ({
   build: {
     outDir: path.resolve(import.meta.dirname, 'dist/public'),
     emptyOutDir: true,
+    // Read by scripts/prerender.mjs, which removes it afterwards.
+    manifest: true,
     rollupOptions: {
       input: {
         main: path.resolve(import.meta.dirname, 'index.html'),

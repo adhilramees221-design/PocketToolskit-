@@ -3,7 +3,7 @@ import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Copy, Check, Link2, Volume2, VolumeX, Maximize, Minimize, Zap, ZapOff, Play } from "lucide-react";
+import { Copy, Check, Link2, Volume2, VolumeX, Maximize, Minimize, Zap, ZapOff, Play, X } from "lucide-react";
 
 // ─── Terminal lines ──────────────────────────────────────────────────────────
 const HACK_LINES = [
@@ -200,7 +200,7 @@ function MatrixRain({ color, opacity = 0.18, speed = 55 }: { color: string; opac
 
 // ─── Entry point ──────────────────────────────────────────────────────────────
 export default function HackerSim() {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
   const isVictim = params.get("s") === "1";
   const victimName = params.get("n") || "ANONYMOUS";
   if (isVictim) return <VictimView name={victimName} />;
@@ -216,6 +216,7 @@ function VictimView({ name }: { name: string }) {
   const [glitch, setGlitch]     = useState(false);
   const [showAlert, setShowAlert] = useState(false);
   const [alertFading, setAlertFading] = useState(false);
+  const [revealed, setRevealed] = useState(false);
   const termRef   = useRef<HTMLDivElement>(null);
   const lineIdx   = useRef(0);
   const typingRef = useRef<HTMLAudioElement | null>(null);
@@ -249,9 +250,16 @@ function VictimView({ name }: { name: string }) {
     };
   }, []);
 
-  // Hack animation runs only after Continue is pressed
+  // Once the sound sequence is over (about 15 seconds), say that it was only for fun
   useEffect(() => {
     if (!entered) return;
+    const timer = setTimeout(() => setRevealed(true), 17000);
+    return () => clearTimeout(timer);
+  }, [entered]);
+
+  // Hack animation runs only after Continue is pressed
+  useEffect(() => {
+    if (!entered || revealed) return;
 
     const gl = setInterval(() => { setGlitch(true); setTimeout(() => setGlitch(false), 650); }, 2800);
 
@@ -264,7 +272,27 @@ function VictimView({ name }: { name: string }) {
     const li = setInterval(addLine, 160);
 
     return () => { clearInterval(gl); clearInterval(li); };
-  }, [entered]);
+  }, [entered, revealed]);
+
+  if (revealed) {
+    return (
+      <div style={{
+        position:"fixed", inset:0, zIndex:99999, display:"flex", flexDirection:"column",
+        alignItems:"center", justifyContent:"center", padding:24, textAlign:"center",
+        background:"linear-gradient(160deg,#1e3a8a 0%,#2563eb 55%,#3b82f6 100%)", color:"#fff",
+      }}>
+        <div style={{ fontSize:52, marginBottom:12 }}>😄</div>
+        <h1 style={{ fontSize:26, fontWeight:800, marginBottom:10 }}>It was just for fun!</h1>
+        <p style={{ maxWidth:340, lineHeight:1.6, marginBottom:28 }}>
+          That was only an animation sent by a friend. Nothing was hacked, and none of your photos,
+          files or accounts were accessed.
+        </p>
+        <a href="/" style={{ background:"#fff", color:"#1d4ed8", borderRadius:999, padding:"13px 36px", fontWeight:700 }}>
+          See our free tools
+        </a>
+      </div>
+    );
+  }
 
   // ── Innocent blue landing screen ──
   if (!entered) {
@@ -467,7 +495,7 @@ function SimulatorView() {
       ).forEach((f, i) => setTimeout(() => beep(f, 0.18, 0.12), i * 100));
     }
     setLines(p => [...p.slice(-60), type === "granted"
-      ? "> ✓ ACCESS GRANTED — system unlocked." : "> ✗ ACCESS DENIED — lockout triggered."]);
+      ? "> ✓ ACCESS GRANTED — system unlocked." : "> X ACCESS DENIED — lockout triggered."]);
     setTimeout(() => { if (termRef.current) termRef.current.scrollTop = termRef.current.scrollHeight; }, 8);
   };
 
@@ -491,7 +519,7 @@ function SimulatorView() {
     if (!muted) {
       cancelSeqRef.current = runPrankSequence(base, name, { typing: typingRef, threat: threatRef });
     }
-    setLines(p => [...p.slice(-60), `> [TEST] Prank sequence started for "${name}"`]);
+    setLines(p => [...p.slice(-60), `> [TEST] Preview started for "${name}"`]);
     setTimeout(() => { if (termRef.current) termRef.current.scrollTop = termRef.current.scrollHeight; }, 8);
   };
 
@@ -515,13 +543,18 @@ function SimulatorView() {
       instructions={
         <ul className="list-disc pl-5 space-y-1 text-xs">
           <li><strong>Click / Tap</strong> the terminal to add code lines instantly.</li>
-          <li>Toggle <strong>Auto Hack</strong> for continuous streaming.</li>
-          <li>Enter a name → <strong>Generate Link</strong> → victim gets full audio + TTS experience 😈</li>
-          <li><strong>Test Prank</strong> button lets you preview the full sound sequence yourself.</li>
+          <li>Toggle <strong>Auto Type</strong> for continuous streaming.</li>
+          <li>Enter a name → <strong>Generate Link</strong> → your friend sees the animation with sound, then a note that it was only for fun</li>
+          <li><strong>Preview Sound</strong> button lets you preview the full sound sequence yourself.</li>
         </ul>
       }
     >
       <style>{STYLES}</style>
+
+      <p role="note" className="mb-4 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 text-sm">
+        <strong>For entertainment only.</strong> This is a movie-style animation. It does not hack or access
+        any device, account or file.
+      </p>
 
       {/* Test alert popup (creator view) */}
       {testAlert && (
@@ -564,7 +597,7 @@ function SimulatorView() {
         <Button size="sm" onClick={() => { setAutoHack(a=>!a); ensureCtx(); }}
           className="gap-1 h-7 text-xs" style={{ background: autoHack ? "#ef4444":undefined }}>
           {autoHack ? <ZapOff className="h-3 w-3"/> : <Zap className="h-3 w-3"/>}
-          {autoHack ? "Stop Auto":"Auto Hack"}
+          {autoHack ? "Stop Auto":"Auto Type"}
         </Button>
       </div>
 
@@ -603,7 +636,7 @@ function SimulatorView() {
         {modal && (
           <div style={{ position:"absolute", inset:0, zIndex:10, display:"flex", alignItems:"center", justifyContent:"center", background: modal==="granted"?"rgba(0,22,0,0.88)":"rgba(22,0,0,0.88)", animation: modalFading?"fadeOut .5s ease forwards":"fadeInUp .35s ease" }}>
             <div style={{ textAlign:"center", padding:"28px 36px", border:`2px solid ${modal==="granted"?"#00ff41":"#ff3c3c"}`, borderRadius:16, fontFamily:"monospace", animation: modal==="granted"?"pulseGreen 1.5s ease infinite":"pulseRed .9s ease infinite" }}>
-              <div style={{ fontSize:52, lineHeight:1, filter:`drop-shadow(0 0 12px ${modal==="granted"?"#00ff41":"#ff3c3c"})` }}>{modal==="granted"?"✓":"✗"}</div>
+              <div style={{ fontSize:52, lineHeight:1, filter:`drop-shadow(0 0 12px ${modal==="granted"?"#00ff41":"#ff3c3c"})` }}>{modal==="granted" ? <Check size={52} color="#00ff41" style={{ margin:"0 auto" }} /> : <X size={52} color="#ff3c3c" style={{ margin:"0 auto" }} />}</div>
               <div style={{ fontSize:22, fontWeight:900, letterSpacing:"3px", marginTop:8, color:modal==="granted"?"#00ff41":"#ff3c3c", textShadow:`0 0 20px ${modal==="granted"?"#00ff41":"#ff3c3c"}` }}>
                 {modal==="granted"?"ACCESS GRANTED":"ACCESS DENIED"}
               </div>
@@ -621,25 +654,25 @@ function SimulatorView() {
           style={{ flex:1, minWidth:120, padding:"9px 4px", borderRadius:10, border:"1.5px solid #00ff41", background:"#001800", color:"#00ff41", fontFamily:"monospace", fontSize:12, fontWeight:700, letterSpacing:"2px", cursor:"pointer" }}
           onMouseEnter={e=>e.currentTarget.style.boxShadow="0 0 14px #00ff41"}
           onMouseLeave={e=>e.currentTarget.style.boxShadow="none"}>
-          ✓ ACCESS GRANTED
+          <Check className="inline h-4 w-4 mr-1" aria-hidden="true" />ACCESS GRANTED
         </button>
         <button onClick={(e)=>{e.stopPropagation();triggerModal("denied");}}
           style={{ flex:1, minWidth:120, padding:"9px 4px", borderRadius:10, border:"1.5px solid #ff3c3c", background:"#180000", color:"#ff3c3c", fontFamily:"monospace", fontSize:12, fontWeight:700, letterSpacing:"2px", cursor:"pointer" }}
           onMouseEnter={e=>e.currentTarget.style.boxShadow="0 0 14px #ff3c3c"}
           onMouseLeave={e=>e.currentTarget.style.boxShadow="none"}>
-          ✗ ACCESS DENIED
+          <X className="inline h-4 w-4 mr-1" aria-hidden="true" />ACCESS DENIED
         </button>
       </div>
 
       {/* ─── Prank Link Generator ────────────────────────────────────────── */}
       <div className="mt-4 rounded-xl border p-4 space-y-4 bg-muted/30">
         <p className="text-sm font-semibold flex items-center gap-2">
-          <Link2 className="h-4 w-4" /> Prank Link Generator
+          <Link2 className="h-4 w-4" /> Share with a Friend
         </p>
 
         {/* Name input */}
         <div className="space-y-1.5">
-          <Label htmlFor="hname" className="text-xs">Enter Hacker Name</Label>
+          <Label htmlFor="hname" className="text-xs">Name to Show</Label>
           <Input
             id="hname"
             placeholder="e.g. Shadow404, DarkHunter, ..."
@@ -656,7 +689,7 @@ function SimulatorView() {
             <Link2 className="h-4 w-4" /> Generate Link
           </Button>
           <Button variant="outline" onClick={testPrank} className="gap-1.5">
-            <Play className="h-4 w-4" /> Test Prank Sound
+            <Play className="h-4 w-4" /> Preview Sound
           </Button>
         </div>
 
@@ -673,7 +706,7 @@ function SimulatorView() {
             </div>
             <p className="text-xs text-muted-foreground leading-relaxed">
               🎭 Send this via WhatsApp or Telegram. When opened:<br/>
-              <strong>5s typing sound</strong> → <strong>alarm</strong> → <strong>voice: "Hacked by {hackerName.trim() || "you"}. All photos and videos accessed."</strong>
+              <strong>5s typing sound</strong> → <strong>alarm</strong> → <strong>voice message with the name "{hackerName.trim() || "ANONYMOUS"}"</strong> → <strong>a "just for fun" note</strong>
             </p>
           </div>
         )}

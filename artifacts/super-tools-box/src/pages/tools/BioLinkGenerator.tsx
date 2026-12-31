@@ -120,7 +120,7 @@ function copyToClipboard(text: string) {
 
 export default function BioLinkGenerator() {
   const { visitorData, visitorSlug } = useMemo(() => {
-    const params = new URLSearchParams(window.location.search);
+    const params = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
     const data = params.get("data");
     return {
       visitorData: data ? decodeBioData(data) : null,

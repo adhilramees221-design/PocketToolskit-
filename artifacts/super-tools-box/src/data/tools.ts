@@ -273,8 +273,8 @@ export const toolsData: ToolItem[] = [
   },
   {
     id: "hacker",
-    title: { en: "Fake Hacker Simulator & Prank Tool 💻", ml: "ഫേക്ക് ഹാക്കർ സിമുലേറ്റർ & പ്രാങ്ക് ടൂൾ 💻" },
-    description: { en: "Just for fun: a movie-style hacker screen with matrix rain and prank links. Nothing is really hacked.", ml: "വെറും തമാശയ്ക്ക്: matrix rain, prank link ഉള്ള സിനിമാ സ്റ്റൈൽ ഹാക്കർ സ്ക്രീൻ. ശരിക്കും ഒന്നും ഹാക്ക് ചെയ്യുന്നില്ല." },
+    title: { en: "Movie Terminal Simulator 💻", ml: "സിനിമാ ടെർമിനൽ സിമുലേറ്റർ 💻" },
+    description: { en: "A movie-style computer screen with falling code and sound. For entertainment only; nothing is really accessed.", ml: "സിനിമയിലേതുപോലുള്ള കമ്പ്യൂട്ടർ സ്ക്രീൻ. വിനോദത്തിന് മാത്രം; ശരിക്കും ഒന്നിലേക്കും പ്രവേശിക്കുന്നില്ല." },
     category: "Utilities",
     icon: Terminal,
     color: "bg-emerald-700",

@@ -25,13 +25,13 @@ export default function Privacy() {
       </Link>
 
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
       >
         <h1 className="text-4xl font-bold mb-8">{t("page.privacy.title")}</h1>
 
         <div className="prose dark:prose-invert max-w-none space-y-6">
-          <p>Last updated: 28 December 2026</p>
+          <p>Last updated: 31 December 2026</p>
           <p className="text-lg font-medium text-primary">
             The short version: the files and text you work on in our tools are generally processed in
             your browser. We use Google Analytics to understand site usage and Google AdSense to show
@@ -40,7 +40,7 @@ export default function Privacy() {
 
           <h3>Data Processing in Our Tools</h3>
           <p>
-            PocketToolskit tools are designed to run in your browser. For example, when you compress an
+            Pocket Tools Kit tools are designed to run in your browser. For example, when you compress an
             image or generate a PDF, we do not upload your file to our servers. Some features use outside
             services or create links that contain what you typed, as described below.
           </p>
@@ -48,7 +48,7 @@ export default function Privacy() {
           <h3>Links You Create and Third-Party Services</h3>
           <ul>
             <li>
-              Shareable links (such as Bio Link and prank links) include the details you enter in the web
+              Shareable links (such as Bio Link cards and fun simulator links) include the details you enter in the web
               address. When such a link is opened, those details may be received by our hosting and
               analytics providers. Do not include sensitive information.
             </li>
@@ -116,6 +116,15 @@ export default function Privacy() {
             </li>
             <li>You can block or delete cookies in your browser settings.</li>
           </ul>
+
+          <h3>Contact</h3>
+          <p>
+            For questions about this policy or your privacy, write to{" "}
+            <a href="mailto:pockettoolskit@gmail.com" className="text-primary underline">
+              pockettoolskit@gmail.com
+            </a>
+            .
+          </p>
 
           <h3>Changes to This Policy</h3>
           <p>We may update this policy from time to time. The date above shows the latest revision.</p>

@@ -12,13 +12,16 @@ interface AppContextType {
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+/** Pages are also rendered at build time, where there is no browser storage. */
+const saved = (key: string) => (typeof window === "undefined" ? null : localStorage.getItem(key));
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [theme, setTheme] = useState<Theme>(
-    () => (localStorage.getItem("theme") as Theme) || "light"
+    () => (saved("theme") as Theme) || "light"
   );
   
   const [language, setLanguage] = useState<Language>(
-    () => (localStorage.getItem("language") as Language) || "en"
+    () => (saved("language") as Language) || "en"
   );
 
   useEffect(() => {
@@ -29,7 +32,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
+    document.documentElement.lang = language;
     localStorage.setItem("language", language);
+    // Set in index.html while a saved language or a shared card is loading.
+    document.documentElement.removeAttribute("data-wait");
   }, [language]);
 
   return (

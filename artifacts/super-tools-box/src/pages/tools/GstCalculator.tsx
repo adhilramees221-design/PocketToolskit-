@@ -77,7 +77,7 @@ export default function GstCalculator() {
               {DISCOUNT_PRESETS.map((d) => (
                 <button key={d} onClick={() => setDiscount(d)}
                   className={`py-2 rounded-lg text-sm font-semibold border transition-colors
-                    ${discount === d ? "bg-secondary text-secondary-foreground border-secondary" : "bg-muted text-muted-foreground border-border hover:bg-muted/70"}`}>
+                    ${discount === d ? "bg-primary text-primary-foreground border-primary" : "bg-muted text-muted-foreground border-border hover:bg-muted/70"}`}>
                   {d === 0 ? "None" : `${d}%`}
                 </button>
               ))}

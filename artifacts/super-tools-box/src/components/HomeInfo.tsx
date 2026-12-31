@@ -15,7 +15,8 @@ export function HomeInfo() {
         which. Each tool page describes how to use it and what its limits are.
       </p>
       <p className="text-muted-foreground leading-relaxed">
-        Found a mistake or want a new tool? <Link href="/contact" className="text-primary underline">Contact us</Link>.
+        New to a topic? Our <Link href="/guides" className="text-primary underline">guides</Link> cover EMI, GST,
+        UPI codes, passwords and preparing files. Found a mistake or want a new tool? <Link href="/contact" className="text-primary underline">Contact us</Link>.
       </p>
     </section>
   );

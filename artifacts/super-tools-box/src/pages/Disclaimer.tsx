@@ -16,7 +16,7 @@ export default function Disclaimer() {
       </Link>
       <h1 className="text-4xl font-bold mb-8">Disclaimer</h1>
       <div className="prose dark:prose-invert max-w-none space-y-6">
-        <p>Last updated: 30 December 2026</p>
+        <p>Last updated: 31 December 2026</p>
         <h3>General information</h3>
         <p>
           The results and explanations on this website are for general information only. They may contain errors. Check important results independently.
@@ -27,7 +27,7 @@ export default function Disclaimer() {
         </p>
         <h3>Fun tools</h3>
         <p>
-          The hacker screen, flag score and spinning wheels are made for fun. The hacker screen is only an animation: nothing is hacked and no device or data is accessed.
+          The movie terminal simulator, flag score and spinning wheels are made for entertainment. The simulator is only an animation: no device, account or data is accessed.
         </p>
         <h3>Copyright and trademarks</h3>
         <p>

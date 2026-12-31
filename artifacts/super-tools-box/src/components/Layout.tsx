@@ -22,6 +22,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const navLinks = [
     { href: "/", label: t("nav.home") },
     { href: "/tools", label: t("nav.tools") },
+    { href: "/guides", label: t("nav.guides") },
     { href: "/about", label: t("nav.about") },
     { href: "/privacy", label: t("nav.privacy") },
     { href: "/contact", label: t("nav.contact") },
@@ -32,7 +33,7 @@ export function Layout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-md">
         <div className="container mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-xl hover:opacity-80 transition-opacity">
-            <img src="/logo.png" alt="Pocket Tools Kit Logo" className="h-9 w-auto object-contain" />
+            <img src="/logo-header.webp" width={262} height={144} alt="Pocket Tools Kit Logo" className="h-10 w-auto object-contain" />
             <span className="hidden sm:inline-block tracking-tight">Pocket Tools Kit</span>
           </Link>
           
@@ -65,18 +66,20 @@ export function Layout({ children }: { children: ReactNode }) {
       
       <main className="flex-1">
         {children}
-        {(location === "/" || location === "/tools") && <HomeInfo />}
+        {location === "/" && <HomeInfo />}
       </main>
       
       <footer className="border-t bg-muted/50 py-8 mt-16">
         <div className="container mx-auto px-4 text-center text-muted-foreground flex flex-col items-center justify-center gap-4">
           <div className="flex flex-wrap justify-center gap-4 mb-2">
             <Link href="/" className="hover:text-primary transition-colors">{t("nav.home")}</Link>
+            <Link href="/tools" className="hover:text-primary transition-colors">{t("nav.tools")}</Link>
+            <Link href="/guides" className="hover:text-primary transition-colors">{t("nav.guides")}</Link>
             <Link href="/about" className="hover:text-primary transition-colors">{t("nav.about")}</Link>
             <Link href="/privacy" className="hover:text-primary transition-colors">{t("nav.privacy")}</Link>
             <Link href="/contact" className="hover:text-primary transition-colors">{t("nav.contact")}</Link>
-            <Link href="/terms" className="hover:text-primary transition-colors">Terms</Link>
-            <Link href="/disclaimer" className="hover:text-primary transition-colors">Disclaimer</Link>
+            <Link href="/terms" className="hover:text-primary transition-colors">{t("nav.terms")}</Link>
+            <Link href="/disclaimer" className="hover:text-primary transition-colors">{t("nav.disclaimer")}</Link>
           </div>
           <p className="text-sm">{t("footer.text")}</p>
         </div>

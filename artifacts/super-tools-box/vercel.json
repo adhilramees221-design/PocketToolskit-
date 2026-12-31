@@ -2,11 +2,11 @@
   "env": {
     "PORT": "3000"
   },
+  "trailingSlash": false,
   "redirects": [
     { "source": "/tools/speed-tst", "destination": "/", "permanent": true }
   ],
   "rewrites": [
-    { "source": "/tools/view", "destination": "/view.html" },
-    { "source": "/((?!assets/|view\\.html).*)", "destination": "/index.html" }
+    { "source": "/tools/view", "destination": "/view.html" }
   ]
 }

@@ -6,7 +6,7 @@ import { Copy, Check, Download, Trash2, Save } from "lucide-react";
 const STORAGE_KEY = "ptkQuickNotes";
 
 export default function QuickNotes() {
-  const [text, setText] = useState(() => localStorage.getItem(STORAGE_KEY) || "");
+  const [text, setText] = useState(() => (typeof window === "undefined" ? "" : localStorage.getItem(STORAGE_KEY) || ""));
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
 

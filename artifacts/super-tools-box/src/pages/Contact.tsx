@@ -1,6 +1,6 @@
 import { useTranslation } from "@/hooks/useTranslation";
 import { Link } from "wouter";
-import { ArrowLeft, Mail, Github, Twitter } from "lucide-react";
+import { ArrowLeft, Mail } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 
@@ -17,7 +17,7 @@ export default function Contact() {
       </Link>
       
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={false}
         animate={{ opacity: 1, y: 0 }}
       >
         <h1 className="text-4xl font-bold mb-8">{t("page.contact.title")}</h1>
@@ -30,7 +30,7 @@ export default function Contact() {
             
             <div className="space-y-4 pt-4">
               <a 
-                href="mailto:adhilramees23@gmail.com" 
+                href="mailto:pockettoolskit@gmail.com" 
                 className="flex items-center gap-4 p-4 rounded-xl border bg-card hover:border-primary/50 transition-colors"
               >
                 <div className="bg-primary/10 p-3 rounded-lg text-primary">
@@ -38,7 +38,7 @@ export default function Contact() {
                 </div>
                 <div>
                   <div className="font-medium">Email Us</div>
-                  <div className="text-sm text-muted-foreground">adhilramees23@gmail.com</div>
+                  <div className="text-sm text-muted-foreground">pockettoolskit@gmail.com</div>
                 </div>
               </a>
             </div>
@@ -48,7 +48,7 @@ export default function Contact() {
             <div className="text-4xl mb-4">🚀</div>
             <h3 className="text-xl font-bold mb-2">Build Better Tools</h3>
             <p className="text-muted-foreground text-sm">
-              We are constantly looking to improve PocketToolskit. Your feedback helps us make it better for everyone.
+              We are constantly looking to improve Pocket Tools Kit. Your feedback helps us make it better for everyone.
             </p>
           </div>
         </div>

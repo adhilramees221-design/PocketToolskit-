@@ -2,7 +2,6 @@ import { useState, useRef } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Upload, FileDown, X } from "lucide-react";
-import { jsPDF } from "jspdf";
 
 export default function PdfConverter() {
   const [images, setImages] = useState<{ url: string; file: File }[]>([]);
@@ -40,6 +39,7 @@ export default function PdfConverter() {
     setIsGenerating(true);
     
     try {
+      const { jsPDF } = await import("jspdf");
       const pdf = new jsPDF();
       
       for (let i = 0; i < images.length; i++) {
