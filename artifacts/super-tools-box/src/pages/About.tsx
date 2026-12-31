@@ -30,8 +30,7 @@ function EnglishAbout() {
         Every tool is free. The website is supported by advertising. You can use it in English or
         Malayalam, and our <Link href="/guides">guides</Link> explain the topics behind the tools.
       </p>
-      <h3>Founder</h3>
-      <p>Founder: Adhil Ramees</p>
+      <p><strong>Founder:</strong> Adhil Ramees</p>
       <p>
         Have a question or an idea for a new tool? <Link href="/contact">Contact us</Link>.
       </p>
@@ -62,8 +61,7 @@ function MalayalamAbout() {
         <Link href="/privacy">സ്വകാര്യതാ നയത്തിൽ</Link> വായിക്കാം.
       </p>
       <p>എല്ലാ ടൂളുകളും സൗജന്യമാണ്. പരസ്യങ്ങളിലൂടെയാണ് ഈ വെബ്സൈറ്റ് നിലനിർത്തുന്നത്.</p>
-      <h3>സ്ഥാപകൻ</h3>
-      <p>Founder: Adhil Ramees</p>
+      <p><strong>Founder:</strong> Adhil Ramees</p>
       <p>
         ചോദ്യങ്ങളോ പുതിയ ടൂളിനുള്ള ആശയങ്ങളോ ഉണ്ടോ? <Link href="/contact">ഞങ്ങളെ ബന്ധപ്പെടുക</Link>.
       </p>

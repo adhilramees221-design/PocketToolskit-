@@ -1,4 +1,4 @@
-import { Component, Suspense, useState, type ReactNode } from 'react';
+import { Component, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from '@/components/ui/toaster';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -38,9 +38,30 @@ function Page({ path }: { path: string }) {
   return <Current />;
 }
 
+/** A newly opened page starts at the top. Back and forward keep the browser's own position. */
+function useScrollToTop(path: string) {
+  const lastPath = useRef(path);
+  const wentBack = useRef(false);
+
+  useEffect(() => {
+    const onPopState = () => {
+      wentBack.current = true;
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  useEffect(() => {
+    if (lastPath.current !== path && !wentBack.current) window.scrollTo(0, 0);
+    lastPath.current = path;
+    wentBack.current = false;
+  }, [path]);
+}
+
 function Pages() {
   const [location] = useLocation();
   const path = cleanPath(location);
+  useScrollToTop(path);
 
   return (
     <Layout>
