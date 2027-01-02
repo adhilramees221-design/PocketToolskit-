@@ -223,7 +223,7 @@ function BioLinkEditor() {
           <div className="space-y-2">
             <Label htmlFor="bio-link-slug">Bio Link Name / Slug</Label>
             <div className="flex overflow-hidden rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring">
-              <span className="flex shrink-0 items-center whitespace-nowrap border-r bg-muted px-3 text-sm text-muted-foreground">/bio-link?name=</span>
+              <span className="flex shrink-0 items-center whitespace-nowrap border-r bg-muted px-2 text-xs text-muted-foreground sm:px-3 sm:text-sm">/tools/bio-link?name=</span>
               <Input
                 id="bio-link-slug"
                 className="min-w-0 border-0 shadow-none focus-visible:ring-0"

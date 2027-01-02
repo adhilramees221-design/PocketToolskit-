@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
@@ -16,40 +16,51 @@ const selectedSets = (options: Options) => [
   options.symbols ? "!@#$%^&*()_+~`|}{[]:;?><,./-=" : "",
 ].filter(Boolean);
 
+function createPassword(length: number, options: Options) {
+  const sets = selectedSets(options);
+  const charset = sets.join("");
+  if (!charset) return "";
+
+  let password = "";
+  // Repeat until every selected type appears, because many sites insist on it.
+  do {
+    const array = new Uint32Array(length);
+    window.crypto.getRandomValues(array);
+    password = Array.from(array, (value) => charset[value % charset.length]).join("");
+  } while (!sets.every((set) => [...password].some((char) => set.includes(char))));
+  return password;
+}
+
+const DEFAULT_LENGTH = 16;
+const DEFAULT_OPTIONS: Options = { uppercase: true, lowercase: true, numbers: true, symbols: true };
+
 export default function PasswordGenerator() {
-  const [password, setPassword] = useState("");
-  const [length, setLength] = useState([16]);
-  const [options, setOptions] = useState({
-    uppercase: true,
-    lowercase: true,
-    numbers: true,
-    symbols: true,
-  });
+  const [length, setLength] = useState([DEFAULT_LENGTH]);
+  const [options, setOptions] = useState(DEFAULT_OPTIONS);
+  // Ready on the very first screen. The page is also built ahead of time, where no password is made.
+  const [password, setPassword] = useState(() =>
+    typeof window === "undefined" ? "" : createPassword(DEFAULT_LENGTH, DEFAULT_OPTIONS),
+  );
   const [copied, setCopied] = useState(false);
   const { toast } = useToast();
 
-  const generatePassword = useCallback(() => {
-    const sets = selectedSets(options);
-    const charset = sets.join("");
-    if (charset === "") {
-      setPassword("");
-      return;
-    }
-
-    let newPassword = "";
-    // Repeat until every selected type appears, because many sites insist on it.
-    do {
-      const array = new Uint32Array(length[0]);
-      window.crypto.getRandomValues(array);
-      newPassword = Array.from(array, (value) => charset[value % charset.length]).join("");
-    } while (!sets.every((set) => [...newPassword].some((char) => set.includes(char))));
-    setPassword(newPassword);
+  const generate = (newLength: number, newOptions: Options) => {
+    setPassword(createPassword(newLength, newOptions));
     setCopied(false);
-  }, [length, options]);
+  };
 
-  useEffect(() => {
-    generatePassword();
-  }, [generatePassword]);
+  const changeLength = (value: number[]) => {
+    setLength(value);
+    generate(value[0], options);
+  };
+
+  const changeOption = (key: keyof Options, on: boolean) => {
+    const next = { ...options, [key]: on };
+    setOptions(next);
+    generate(length[0], next);
+  };
+
+  const noneSelected = selectedSets(options).length === 0;
 
   const copyToClipboard = async () => {
     if (!password) return;
@@ -78,26 +89,31 @@ export default function PasswordGenerator() {
         <ul className="list-disc pl-5">
           <li>Select the desired length for your password (6-64 characters).</li>
           <li>Toggle character types to include (uppercase, lowercase, numbers, symbols).</li>
-          <li>Click the refresh icon to generate a new password with the same settings.</li>
+          <li>Click 'New' to generate another password with the same settings.</li>
           <li>Click 'Copy' to copy the password securely to your clipboard.</li>
         </ul>
       }
     >
       <div className="space-y-8">
-        <div className="relative">
-          <div className="bg-muted border p-6 rounded-2xl font-mono text-2xl md:text-3xl text-center break-all shadow-inner tracking-wider select-all min-h-[96px] flex items-center justify-center">
-            {password || <span className="text-muted-foreground/50">Select options to generate</span>}
+        <div className="bg-muted border p-4 sm:p-6 rounded-2xl shadow-inner flex flex-col sm:flex-row items-center gap-4">
+          <div className="flex-1 w-full min-h-[48px] flex items-center justify-center text-center font-mono text-2xl md:text-3xl break-all tracking-wider select-all">
+            {password || (
+              <span className="text-base text-muted-foreground tracking-normal font-sans">
+                {noneSelected ? "Turn on at least one option below" : "Creating your password…"}
+              </span>
+            )}
           </div>
-          <div className="absolute right-4 top-1/2 -translate-y-1/2 flex gap-2">
-            <Button size="icon" variant="secondary" onClick={generatePassword} title="Regenerate">
-              <RefreshCw className="h-4 w-4" />
+          <div className="flex gap-2 shrink-0">
+            <Button variant="outline" onClick={() => generate(length[0], options)} title="Regenerate" disabled={noneSelected} className="gap-2">
+              <RefreshCw className="h-4 w-4" /> New
             </Button>
-            <Button size="icon" onClick={copyToClipboard} variant={copied ? "default" : "secondary"} className={copied ? "bg-emerald-500 hover:bg-emerald-600 text-white" : ""}>
+            <Button onClick={copyToClipboard} disabled={!password} className={copied ? "gap-2 bg-emerald-700 hover:bg-emerald-800 text-white" : "gap-2"}>
               {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied!" : "Copy"}
             </Button>
           </div>
         </div>
-        
+
         {password && (
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
@@ -123,7 +139,8 @@ export default function PasswordGenerator() {
             </div>
             <Slider 
               value={length} 
-              onValueChange={setLength} 
+              aria-label="Password length"
+              onValueChange={changeLength} 
               max={64} 
               min={6} 
               step={1}
@@ -137,7 +154,7 @@ export default function PasswordGenerator() {
               <Switch 
                 id="uppercase" 
                 checked={options.uppercase} 
-                onCheckedChange={(c) => setOptions(o => ({...o, uppercase: c}))} 
+                onCheckedChange={(c) => changeOption("uppercase", c)} 
               />
             </div>
             <div className="flex items-center justify-between p-4 rounded-xl border bg-card shadow-sm">
@@ -145,7 +162,7 @@ export default function PasswordGenerator() {
               <Switch 
                 id="lowercase" 
                 checked={options.lowercase} 
-                onCheckedChange={(c) => setOptions(o => ({...o, lowercase: c}))} 
+                onCheckedChange={(c) => changeOption("lowercase", c)} 
               />
             </div>
             <div className="flex items-center justify-between p-4 rounded-xl border bg-card shadow-sm">
@@ -153,7 +170,7 @@ export default function PasswordGenerator() {
               <Switch 
                 id="numbers" 
                 checked={options.numbers} 
-                onCheckedChange={(c) => setOptions(o => ({...o, numbers: c}))} 
+                onCheckedChange={(c) => changeOption("numbers", c)} 
               />
             </div>
             <div className="flex items-center justify-between p-4 rounded-xl border bg-card shadow-sm">
@@ -161,7 +178,7 @@ export default function PasswordGenerator() {
               <Switch 
                 id="symbols" 
                 checked={options.symbols} 
-                onCheckedChange={(c) => setOptions(o => ({...o, symbols: c}))} 
+                onCheckedChange={(c) => changeOption("symbols", c)} 
               />
             </div>
           </div>

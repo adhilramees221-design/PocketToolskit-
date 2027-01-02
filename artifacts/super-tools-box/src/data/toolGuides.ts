@@ -87,11 +87,11 @@ export const toolGuides: Record<string, ToolGuide> = {
   },
   "age-calc": {
     about: [
-      "Find an exact age in years, months and days from a date of birth, along with total months and total days lived. By default the age is worked out up to today.",
+      "Find an exact age in years, months and days from a date of birth, along with total months, total days lived and the time left until the next birthday. By default the age is worked out up to today.",
       "Change the second date to check your age on a particular day, for example the cut-off date in an exam, job or admission notice.",
     ],
     faqs: [
-      ["What if I was born on 29 February?", "The calculation follows the calendar, but official rules for leap day birthdays vary. Check the rule of the organisation asking."],
+      ["What if I was born on 29 February?", "In years without a 29 February, this tool counts 1 March as the birthday. Official rules vary. Check the rule of the organisation asking."],
       ["Why is no result shown?", "The date of birth must be on or before the comparison date."],
     ],
   },
@@ -167,8 +167,8 @@ export const toolGuides: Record<string, ToolGuide> = {
   },
   "invoice": {
     about: [
-      "Make a simple invoice with your name, the client's details, line items, a total and notes, then download it as a PDF. The invoice is generated in your browser and is not stored by this page, so save the file.",
-      "This is a basic invoice and does not calculate tax. If you are GST registered, a tax invoice has extra requirements such as your GSTIN and tax breakup; check the rules or ask an accountant.",
+      "Make a simple invoice with your name, the client's details, line items, optional GST or tax, and notes, then download it as a PDF. The invoice is generated in your browser and is not stored by this page, so save the file.",
+      "Enter a GST or tax percentage to show the subtotal, tax and grand total. One rate applies to every item. If you are GST registered, a tax invoice also needs details such as your GSTIN, HSN or SAC codes and the CGST and SGST split; check the rules or ask an accountant.",
     ],
     faqs: [
       ["Can I add several items?", "Yes. Use Add Line Item for each product or service."],
@@ -178,7 +178,7 @@ export const toolGuides: Record<string, ToolGuide> = {
   "fl-rate": {
     about: [
       "Work out an hourly rate from the income you want, your monthly business expenses, a buffer for tax and savings, and the hours you can actually bill each week.",
-      "Example: ₹50,000 income, ₹5,000 expenses, a 10% buffer and 30 billable hours a week give about ₹471 an hour. Enter only billable hours; finding clients, meetings and revisions also take time.",
+      "Example: ₹50,000 income, ₹5,000 expenses, a 10% buffer and 30 billable hours a week give about ₹471 an hour. The one-week and one-month project prices use the same weekly hours. Enter only billable hours; finding clients, meetings and revisions also take time.",
     ],
     faqs: [
       ["Is this the rate I must charge?", "No. Treat it as a starting point and compare it with your experience, market and project risk."],

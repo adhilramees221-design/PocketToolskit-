@@ -23,12 +23,25 @@ export default function FreelanceRateCalc() {
   const hourlyRate = Math.ceil(withTax / billableHrsMonth);
   const dayRate = Math.ceil(hourlyRate * 8);
   const weekRate = Math.ceil(hourlyRate * hrs);
-  const projectQuote = (days: number) => Math.ceil(dayRate * days);
+  // Both project quotes follow the billable hours entered above.
+  const monthHours = Math.round(billableHrsMonth);
+  const monthRate = Math.ceil(hourlyRate * billableHrsMonth);
+  const rs = (amount: number) => `₹${amount.toLocaleString("en-IN")}`;
 
   const hasResult = inc > 0 && hrs > 0;
 
   const resultText = hasResult
-    ? `Freelance Rate Summary:\n• Hourly Rate: ₹${hourlyRate}/hr\n• Daily Rate (8hrs): ₹${dayRate}/day\n• Weekly Rate (${hrs}hrs/wk): ₹${weekRate}/week\n• Monthly Billable Hours: ${Math.round(billableHrsMonth)}hrs\n\nProject Quotes:\n• 1-day project: ₹${projectQuote(1)}\n• 1-week project: ₹${projectQuote(5)}\n• 1-month project: ₹${projectQuote(22)}`
+    ? [
+        "Freelance Rate Summary:",
+        `• Hourly Rate: ${rs(hourlyRate)}/hr`,
+        `• Daily Rate (8 hrs): ${rs(dayRate)}/day`,
+        `• Weekly Rate (${hrs} hrs): ${rs(weekRate)}/week`,
+        "",
+        "Project Quotes:",
+        `• 1-day project (8 hrs): ${rs(dayRate)}`,
+        `• 1-week project (${hrs} hrs): ${rs(weekRate)}`,
+        `• 1-month project (about ${monthHours} hrs): ${rs(monthRate)}`,
+      ].join("\n")
     : "";
 
   const copy = () => {
@@ -76,14 +89,14 @@ export default function FreelanceRateCalc() {
               <div className="bg-primary/10 rounded-2xl p-5 border space-y-3">
                 <div className="text-center">
                   <p className="text-sm text-muted-foreground">Recommended Hourly Rate</p>
-                  <p className="text-4xl font-bold text-primary">₹{hourlyRate}<span className="text-lg font-normal text-muted-foreground">/hr</span></p>
+                  <p className="text-4xl font-bold text-primary">{rs(hourlyRate)}<span className="text-lg font-normal text-muted-foreground">/hr</span></p>
                 </div>
                 <div className="grid grid-cols-2 gap-3 pt-2">
                   {[
-                    { label: "Daily Rate (8hrs)", val: `₹${dayRate}` },
-                    { label: `Weekly (${hrs}hrs)`, val: `₹${weekRate}` },
-                    { label: "1-Week Project", val: `₹${projectQuote(5)}` },
-                    { label: "1-Month Project", val: `₹${projectQuote(22)}` },
+                    { label: "Daily Rate (8 hrs)", val: rs(dayRate) },
+                    { label: `Weekly Rate (${hrs} hrs)`, val: rs(weekRate) },
+                    { label: `1-Week Project (${hrs} hrs)`, val: rs(weekRate) },
+                    { label: `1-Month Project (~${monthHours} hrs)`, val: rs(monthRate) },
                   ].map((r) => (
                     <div key={r.label} className="bg-card border rounded-xl p-3 text-center">
                       <p className="text-xs text-muted-foreground">{r.label}</p>

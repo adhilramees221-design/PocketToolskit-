@@ -128,7 +128,7 @@ export const toolsData: ToolItem[] = [
   {
     id: "fancy-font",
     title: { en: "Fancy Font Generator", ml: "ഫാൻസി ഫോൺ്ട് ജനറേറ്റർ" },
-    description: { en: "Convert text into 12+ stylish Unicode fonts for social media.", ml: "ടെക്സ്റ്റ് 12+ സ്റ്റൈലിഷ് ഫോൺ്ടുകളിലേക്ക് മാറ്റി കോപ്പി ചെയ്യുക." },
+    description: { en: "Convert text into 12 stylish Unicode fonts for social media.", ml: "ടെക്സ്റ്റ് 12 സ്റ്റൈലിഷ് ഫോൺ്ടുകളിലേക്ക് മാറ്റി കോപ്പി ചെയ്യുക." },
     category: "Utilities",
     icon: Sparkles,
     color: "bg-fuchsia-500",

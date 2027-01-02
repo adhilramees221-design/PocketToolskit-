@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { todayIso } from "@/lib/format";
+import { count, todayIso } from "@/lib/format";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Copy, Check, Download, Trash2, Save } from "lucide-react";
@@ -70,9 +70,9 @@ export default function QuickNotes() {
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
-            <span>{wordCount} words</span>
-            <span>{charCount} chars</span>
-            <span>{lineCount} lines</span>
+            <span>{count(wordCount, "word")}</span>
+            <span>{count(charCount, "char")}</span>
+            <span>{count(lineCount, "line")}</span>
             {saved && (
               <span className="flex items-center gap-1 text-green-600 text-xs">
                 <Save className="h-3 w-3" /> Auto-saved
