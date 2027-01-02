@@ -146,13 +146,13 @@ export default function EmiCalculator() {
                 style={{ width: `${principalShare}%` }}
               />
               <div 
-                className="bg-accent h-full" 
+                className="bg-amber-400 h-full" 
                 style={{ width: `${100 - principalShare}%` }}
               />
             </div>
             <div className="flex justify-between text-xs font-medium">
               <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-white block"></span> Principal</span>
-              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-accent block"></span> Interest</span>
+              <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-amber-400 block"></span> Interest</span>
             </div>
           </div>
         </div>

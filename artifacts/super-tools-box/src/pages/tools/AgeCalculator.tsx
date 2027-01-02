@@ -87,22 +87,22 @@ export default function AgeCalculator() {
 
         {age ? (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4">
-            <div className="bg-primary text-primary-foreground rounded-2xl p-8 shadow-lg text-center flex flex-col items-center justify-center min-h-[200px]">
+            <div className="bg-primary text-primary-foreground rounded-2xl p-4 sm:p-8 shadow-lg text-center flex flex-col items-center justify-center min-h-[200px]">
               <h3 className="text-lg font-medium opacity-90 mb-4">Exact Age</h3>
-              <div className="flex flex-wrap justify-center items-end gap-2 md:gap-4 text-center">
+              <div className="flex justify-center items-end gap-2 md:gap-4 text-center">
                 <div className="flex flex-col items-center">
-                  <span className="text-5xl md:text-7xl font-bold">{age.years}</span>
-                  <span className="text-sm uppercase tracking-widest mt-2 opacity-80">{age.years === 1 ? "Year" : "Years"}</span>
+                  <span className="text-4xl sm:text-5xl md:text-7xl font-bold">{age.years}</span>
+                  <span className="text-xs sm:text-sm uppercase sm:tracking-widest mt-2 opacity-80">{age.years === 1 ? "Year" : "Years"}</span>
                 </div>
                 <span className="text-3xl md:text-5xl font-light opacity-50 pb-6">-</span>
                 <div className="flex flex-col items-center">
-                  <span className="text-5xl md:text-7xl font-bold">{age.months}</span>
-                  <span className="text-sm uppercase tracking-widest mt-2 opacity-80">{age.months === 1 ? "Month" : "Months"}</span>
+                  <span className="text-4xl sm:text-5xl md:text-7xl font-bold">{age.months}</span>
+                  <span className="text-xs sm:text-sm uppercase sm:tracking-widest mt-2 opacity-80">{age.months === 1 ? "Month" : "Months"}</span>
                 </div>
                 <span className="text-3xl md:text-5xl font-light opacity-50 pb-6">-</span>
                 <div className="flex flex-col items-center">
-                  <span className="text-5xl md:text-7xl font-bold">{age.days}</span>
-                  <span className="text-sm uppercase tracking-widest mt-2 opacity-80">{age.days === 1 ? "Day" : "Days"}</span>
+                  <span className="text-4xl sm:text-5xl md:text-7xl font-bold">{age.days}</span>
+                  <span className="text-xs sm:text-sm uppercase sm:tracking-widest mt-2 opacity-80">{age.days === 1 ? "Day" : "Days"}</span>
                 </div>
               </div>
             </div>

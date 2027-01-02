@@ -82,6 +82,7 @@
 }
 
 .dark {
+  color-scheme: dark; /* date icons, lists and scrollbars */
   --background: 222.2 47.4% 9.2%;
   --foreground: 210 40% 98%;
   --border: 217.2 32.6% 17.5%;

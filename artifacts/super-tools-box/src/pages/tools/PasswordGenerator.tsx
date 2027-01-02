@@ -96,7 +96,7 @@ export default function PasswordGenerator() {
     >
       <div className="space-y-8">
         <div className="bg-muted border p-4 sm:p-6 rounded-2xl shadow-inner flex flex-col sm:flex-row items-center gap-4">
-          <div className="flex-1 w-full min-h-[48px] flex items-center justify-center text-center font-mono text-2xl md:text-3xl break-all tracking-wider select-all">
+          <div className="flex-1 w-full min-h-[48px] flex items-center justify-center text-center font-mono text-xl sm:text-2xl md:text-3xl break-all sm:tracking-wider select-all">
             {password || (
               <span className="text-base text-muted-foreground tracking-normal font-sans">
                 {noneSelected ? "Turn on at least one option below" : "Creating your password…"}

@@ -108,14 +108,14 @@ export default function ImageConverter() {
           <p className="text-xs text-muted-foreground">Lower quality = smaller file size (applies to JPG &amp; WebP)</p>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {FORMATS.map((fmt) => (
             <Button
               key={fmt.ext}
               variant="outline"
               disabled={!file || !dims}
               onClick={() => convert(fmt)}
-              className="gap-2 h-14 flex-col text-xs"
+              className="gap-2 h-11 sm:h-14 sm:flex-col sm:text-xs"
             >
               <Download className="h-4 w-4" />
               <span>Convert to {fmt.label}</span>
