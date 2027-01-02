@@ -77,7 +77,7 @@ export default function InvoiceGenerator() {
       doc.text("Qty", 120, y + 6);
       doc.text("Rate (Rs)", 134, y + 6);
       doc.text("Amount (Rs)", 160, y + 6);
-      y += 12;
+      y += 15;
 
       doc.setFont("helvetica", "normal");
       const nextPageIfNeeded = (height: number) => {

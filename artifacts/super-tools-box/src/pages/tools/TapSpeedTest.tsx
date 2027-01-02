@@ -217,7 +217,7 @@ export default function TapSpeedTest() {
                   setRemaining(seconds);
                 }}
                 className={cn(
-                  "min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                  "min-h-10 rounded-lg px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed",
                   duration === seconds ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground",
                 )}
               >
