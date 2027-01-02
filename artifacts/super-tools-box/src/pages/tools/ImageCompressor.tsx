@@ -21,7 +21,7 @@ const QUALITY_OPTIONS: QualityOption[] = [
   {
     level: "high",
     label: "High Quality",
-    description: "No visible quality loss, ~35–40% smaller",
+    description: "Very little visible change, ~35–40% smaller",
     targetRatio: 0.63,   // aim for ≤63% of original size
     maxDimension: 9999,  // keep original dimensions
     minJpeg: 0.60,
@@ -119,7 +119,11 @@ function buildCanvas(img: HTMLImageElement, maxDimension: number): HTMLCanvasEle
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext("2d")!.drawImage(img, 0, 0, width, height);
+  const ctx = canvas.getContext("2d")!;
+  // JPEG has no transparency; without this, clear areas would turn black.
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, width, height);
+  ctx.drawImage(img, 0, 0, width, height);
   return canvas;
 }
 
@@ -130,6 +134,7 @@ export default function ImageCompressor() {
   const [originalSize, setOriginalSize] = useState<number>(0);
   const [compressedSize, setCompressedSize] = useState<number>(0);
   const [isCompressing, setIsCompressing] = useState(false);
+  const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const formatSize = (bytes: number) => {
@@ -159,12 +164,20 @@ export default function ImageCompressor() {
       setCompressedSize(dataUrlBytes(result));
       setIsCompressing(false);
     };
+    img.onerror = () => {
+      handleReset();
+      setError("This image could not be opened. Please try a JPG, PNG or WebP file.");
+    };
     img.src = dataUrl;
   };
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    if (file) loadFile(file);
+  };
+
+  const loadFile = (file: File) => {
+    setError("");
     const origBytes = file.size;
     setOriginalSize(origBytes);
     setCompressed(null);
@@ -185,6 +198,7 @@ export default function ImageCompressor() {
   };
 
   const handleReset = () => {
+    setIsCompressing(false);
     setImage(null);
     setCompressed(null);
     setOriginalSize(0);
@@ -229,6 +243,12 @@ export default function ImageCompressor() {
         {!image ? (
           <div
             onClick={() => fileInputRef.current?.click()}
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              const file = e.dataTransfer.files[0];
+              if (file) loadFile(file);
+            }}
             className="border-2 border-dashed border-muted-foreground/30 hover:border-primary/50 hover:bg-muted/30 transition-all rounded-2xl p-12 text-center cursor-pointer flex flex-col items-center gap-4"
           >
             <div className="bg-primary/10 p-4 rounded-full text-primary">
@@ -285,7 +305,9 @@ export default function ImageCompressor() {
                 ) : (
                   <>
                     <span className="text-emerald-600 font-bold bg-emerald-500/10 px-3 py-1 rounded-full">
-                      ↓ {savedPercent}% saved ({formatSize(savedBytes)})
+                      {savedBytes > 0
+                        ? `↓ ${savedPercent}% saved (${formatSize(savedBytes)})`
+                        : "Already small: keep your original file"}
                     </span>
                     <span>
                       <span className="text-muted-foreground">Compressed: </span>
@@ -338,6 +360,8 @@ export default function ImageCompressor() {
             </div>
           </>
         )}
+
+        {error && <p role="alert" className="text-sm text-destructive text-center">{error}</p>}
 
         <input
           type="file"

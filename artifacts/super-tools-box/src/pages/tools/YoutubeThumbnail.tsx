@@ -10,34 +10,25 @@ export default function YoutubeThumbnail() {
   const [thumbnail, setThumbnail] = useState<string | null>(null);
   const [error, setError] = useState("");
 
-  const extractVideoId = (inputUrl: string) => {
-    try {
-      const urlObj = new URL(inputUrl);
-      if (urlObj.hostname.includes("youtube.com")) {
-        return urlObj.searchParams.get("v");
-      }
-      if (urlObj.hostname === "youtu.be") {
-        return urlObj.pathname.slice(1);
-      }
-      return null;
-    } catch (e) {
-      // Regex fallback
-      const match = inputUrl.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([^&]{11})/);
-      return match ? match[1] : null;
-    }
-  };
+  const extractVideoId = (inputUrl: string) =>
+    inputUrl.match(
+      /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:shorts\/|live\/|embed\/|v\/|watch\?(?:[^#]*&)?v=))([\w-]{11})(?![\w-])/,
+    )?.[1] ?? null;
 
   const handleExtract = () => {
     setError("");
     const id = extractVideoId(url);
     
-    if (id && id.length === 11) {
+    if (id) {
       setThumbnail(`https://img.youtube.com/vi/${id}/maxresdefault.jpg`);
     } else {
       setThumbnail(null);
       setError("Invalid YouTube URL. Please enter a valid video link.");
     }
   };
+
+  const showSmallerImage = () =>
+    setThumbnail((current) => current && current.replace("maxresdefault", "hqdefault"));
 
   const handleDownload = async () => {
     if (!thumbnail) return;
@@ -103,15 +94,16 @@ export default function YoutubeThumbnail() {
                 src={thumbnail} 
                 alt="YouTube Thumbnail" 
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  // Fallback if maxresdefault doesn't exist
-                  e.currentTarget.src = thumbnail.replace('maxresdefault', 'hqdefault');
+                onError={showSmallerImage}
+                onLoad={(e) => {
+                  // YouTube answers with a tiny grey picture when this size does not exist
+                  if (e.currentTarget.naturalWidth <= 120) showSmallerImage();
                 }}
               />
             </div>
             <div className="flex justify-end">
               <Button onClick={handleDownload} size="lg" className="gap-2">
-                <Download className="h-4 w-4" /> Download Thumbnail (HD)
+                <Download className="h-4 w-4" /> Download Thumbnail
               </Button>
             </div>
           </div>

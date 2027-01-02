@@ -7,6 +7,9 @@ const COLORS = [
   "#A9CCE3", "#A8D5A2",
 ];
 
+/** Space above the wheel for the pointer, so that it never covers a name. */
+const POINTER_SPACE = 18;
+
 interface SpinWheelProps {
   items: string[];
   spinning: boolean;
@@ -77,13 +80,21 @@ export function SpinWheel({ items, spinning, targetIndex, onSpinComplete, size =
     if (!canvas || items.length === 0) return;
     const ctx = canvas.getContext("2d")!;
     const cx = size / 2;
-    const cy = size / 2;
+    const cy = size / 2 + POINTER_SPACE;
     const r = size / 2 - 6;
     const n = items.length;
     const arcSize = (2 * Math.PI) / n;
     const fontSize = Math.min(13, size / (n > 10 ? 26 : 22));
 
-    ctx.clearRect(0, 0, size, size);
+    // Draw at the screen's own resolution so that names stay sharp on phones.
+    const height = size + POINTER_SPACE;
+    const scale = Math.min(3, window.devicePixelRatio || 1);
+    if (canvas.width !== Math.round(size * scale)) {
+      canvas.width = Math.round(size * scale);
+      canvas.height = Math.round(height * scale);
+    }
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    ctx.clearRect(0, 0, size, height);
 
     // Outer ring shadow
     ctx.save();
@@ -139,29 +150,17 @@ export function SpinWheel({ items, spinning, targetIndex, onSpinComplete, size =
     ctx.lineWidth = 2;
     ctx.stroke();
 
-    // Pointer arrow at top
+    // Pointer above the wheel, its tip just touching the rim
     ctx.save();
     ctx.translate(cx, 0);
     ctx.beginPath();
-    ctx.moveTo(0, 4);
-    ctx.lineTo(-13, 28);
-    ctx.lineTo(13, 28);
+    ctx.moveTo(-12, 3);
+    ctx.lineTo(12, 3);
+    ctx.lineTo(0, POINTER_SPACE + 9);
     ctx.closePath();
     ctx.fillStyle = "#ef4444";
-    ctx.shadowColor = "rgba(239,68,68,0.5)";
-    ctx.shadowBlur = 8;
-    ctx.fill();
-    ctx.restore();
-
-    // Pointer inner highlight
-    ctx.save();
-    ctx.translate(cx, 0);
-    ctx.beginPath();
-    ctx.moveTo(0, 9);
-    ctx.lineTo(-7, 24);
-    ctx.lineTo(7, 24);
-    ctx.closePath();
-    ctx.fillStyle = "rgba(255,255,255,0.35)";
+    ctx.shadowColor = "rgba(0,0,0,0.35)";
+    ctx.shadowBlur = 4;
     ctx.fill();
     ctx.restore();
   };
@@ -238,14 +237,13 @@ export function SpinWheel({ items, spinning, targetIndex, onSpinComplete, size =
     return () => { if (animRef.current) cancelAnimationFrame(animRef.current); };
   }, [spinning, targetIndex]);
 
-  const canvasSize = Math.min(size, 340);
   return (
     <canvas
       ref={canvasRef}
-      width={canvasSize}
-      height={canvasSize}
+      role="img"
+      aria-label={`Wheel with ${items.length} choices`}
       className="mx-auto block"
-      style={{ width: "100%", maxWidth: `${canvasSize}px`, touchAction: "none" }}
+      style={{ width: "100%", maxWidth: `${size}px`, aspectRatio: `${size} / ${size + POINTER_SPACE}` }}
     />
   );
 }

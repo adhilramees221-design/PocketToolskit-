@@ -19,7 +19,7 @@ export default function TextToSpeech() {
     const loadVoices = () => {
       const v = window.speechSynthesis.getVoices();
       setVoices(v);
-      if (v.length && !selectedVoice) setSelectedVoice(v[0].name);
+      if (v.length) setSelectedVoice((current) => current || (v.find((voice) => voice.default) ?? v[0]).name);
     };
     loadVoices();
     window.speechSynthesis.onvoiceschanged = loadVoices;
@@ -38,7 +38,13 @@ export default function TextToSpeech() {
     utter.onend = () => setIsSpeaking(false);
     utter.onerror = () => setIsSpeaking(false);
     utterRef.current = utter;
+    setIsSpeaking(true);
     window.speechSynthesis.speak(utter);
+    // Some browsers report nothing at all when they have no voice for the text.
+    setTimeout(() => {
+      const { speaking, pending } = window.speechSynthesis;
+      if (!speaking && !pending) setIsSpeaking(false);
+    }, 3000);
   };
 
   const stop = () => {
@@ -78,10 +84,11 @@ export default function TextToSpeech() {
           <p className="text-xs text-muted-foreground text-right">{text.length} characters</p>
         </div>
 
-        {voices.length > 0 && (
-          <div className="space-y-2">
-            <Label>Voice</Label>
+        <div className="space-y-2">
+          <Label htmlFor="tts-voice">Voice</Label>
+          {voices.length > 0 ? (
             <select
+              id="tts-voice"
               value={selectedVoice}
               onChange={(e) => setSelectedVoice(e.target.value)}
               className="w-full h-11 rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring"
@@ -90,8 +97,12 @@ export default function TextToSpeech() {
                 <option key={v.name} value={v.name}>{v.name} ({v.lang})</option>
               ))}
             </select>
-          </div>
-        )}
+          ) : (
+            <p className="rounded-md border bg-muted px-3 py-2.5 text-sm text-muted-foreground">
+              No system voices available
+            </p>
+          )}
+        </div>
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
@@ -110,7 +121,7 @@ export default function TextToSpeech() {
 
         <div className="flex gap-3">
           <Button onClick={speak} disabled={!text.trim() || isSpeaking} size="lg" className="flex-1 gap-2 font-semibold">
-            <Play className="h-5 w-5" /> {isSpeaking ? "Speaking…" : "Play"}
+            <Play className="h-5 w-5" /> {isSpeaking ? "Playing…" : "Play"}
           </Button>
           <Button onClick={stop} disabled={!isSpeaking} size="lg" variant="outline" className="gap-2">
             <Square className="h-5 w-5" /> Stop
@@ -118,8 +129,8 @@ export default function TextToSpeech() {
         </div>
 
         {isSpeaking && (
-          <div className="flex items-center justify-center gap-2 text-primary text-sm animate-pulse">
-            <Volume2 className="h-4 w-4" /> Reading aloud…
+          <div role="status" className="flex items-center justify-center gap-2 text-primary text-sm animate-pulse">
+            <Volume2 className="h-4 w-4" /> Playing
           </div>
         )}
       </div>

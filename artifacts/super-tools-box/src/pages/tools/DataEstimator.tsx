@@ -70,7 +70,7 @@ export default function DataEstimator() {
           </div>
           <div className="flex flex-wrap gap-2">
             {PRESETS.map((p) => (
-              <button key={p.label} onClick={() => { setDataMb(unit === "GB" ? String(p.val / 1024) : String(p.val)); }}
+              <button key={p.label} onClick={() => { setDataMb(unit === "GB" ? String(Number((p.val / 1024).toFixed(2))) : String(p.val)); }}
                 className="px-3 py-1.5 rounded-full text-xs font-medium border bg-muted hover:bg-muted/70 transition-colors">
                 {p.label}
               </button>
@@ -90,8 +90,9 @@ export default function DataEstimator() {
             <div className="grid gap-2">
               {RATES.map((r) => {
                 const hrs = totalMb / r.mb;
-                const h = Math.floor(hrs);
-                const m = Math.round((hrs - h) * 60);
+                const minutes = Math.round(hrs * 60);
+                const h = Math.floor(minutes / 60);
+                const m = minutes % 60;
                 const pct = Math.min(100, (hrs / 12) * 100);
                 return (
                   <div key={r.label} className="flex items-center gap-3 p-3 bg-muted/40 rounded-xl">

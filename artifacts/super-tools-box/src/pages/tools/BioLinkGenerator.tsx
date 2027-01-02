@@ -101,6 +101,12 @@ function safeWebUrl(value: string) {
   }
 }
 
+/** "instagram.com/name" works as well as "https://instagram.com/name". */
+function withHttps(value: string) {
+  const url = value.trim();
+  return url && !/^[a-z][a-z\d+.-]*:/i.test(url) ? `https://${url}` : url;
+}
+
 function initials(name: string) {
   return name.trim().charAt(0).toUpperCase() || "B";
 }
@@ -157,14 +163,14 @@ function BioLinkEditor() {
     const data: BioLinkData = {
       profileName: profileName.trim() || "My Bio Link",
       bio: bio.trim(),
-      profileImageUrl: profileImageUrl.trim().slice(0, MAX_EXTERNAL_URL_LENGTH),
+      profileImageUrl: withHttps(profileImageUrl).slice(0, MAX_EXTERNAL_URL_LENGTH),
       phone: phone.trim(),
       upiId: upiId.trim(),
-      paymentQrUrl: paymentQrUrl.trim().slice(0, MAX_EXTERNAL_URL_LENGTH),
+      paymentQrUrl: withHttps(paymentQrUrl).slice(0, MAX_EXTERNAL_URL_LENGTH),
       socials: socials
         .map((social) => ({
           label: social.label.trim().slice(0, 40) || "My Link",
-          url: social.url.trim().slice(0, MAX_EXTERNAL_URL_LENGTH),
+          url: withHttps(social.url).slice(0, MAX_EXTERNAL_URL_LENGTH),
         }))
         .filter((social) => social.url),
     };
@@ -217,10 +223,10 @@ function BioLinkEditor() {
           <div className="space-y-2">
             <Label htmlFor="bio-link-slug">Bio Link Name / Slug</Label>
             <div className="flex overflow-hidden rounded-lg border bg-background focus-within:ring-2 focus-within:ring-ring">
-              <span className="flex items-center border-r bg-muted px-3 text-sm text-muted-foreground">/bio-link?name=</span>
+              <span className="flex shrink-0 items-center whitespace-nowrap border-r bg-muted px-3 text-sm text-muted-foreground">/bio-link?name=</span>
               <Input
                 id="bio-link-slug"
-                className="border-0 shadow-none focus-visible:ring-0"
+                className="min-w-0 border-0 shadow-none focus-visible:ring-0"
                 value={slug}
                 onChange={(event) => setSlug(event.target.value)}
                 placeholder="myprofile or adhil-bio"
@@ -318,7 +324,9 @@ function BioLinkVisitor({ data, slug }: { data: BioLinkData; slug: string }) {
     .map((social) => ({ ...social, url: safeWebUrl(social.url) }))
     .filter((social) => social.url);
   const phoneNumber = data.phone.replace(/[^\d+]/g, "");
-  const whatsappNumber = data.phone.replace(/\D/g, "");
+  const digits = data.phone.replace(/\D/g, "");
+  // WhatsApp needs a country code; a plain 10-digit number is taken as Indian.
+  const whatsappNumber = digits.length === 10 && !data.phone.trim().startsWith("+") ? `91${digits}` : digits;
   const upiUrl = data.upiId
     ? `upi://pay?pa=${encodeURIComponent(data.upiId)}&pn=${encodeURIComponent(data.profileName)}`
     : "";
@@ -350,7 +358,7 @@ function BioLinkVisitor({ data, slug }: { data: BioLinkData; slug: string }) {
               </a>
             )}
             {whatsappNumber && (
-              <a className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-3 text-sm font-bold text-white" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+              <a className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-3 text-sm font-bold text-white" href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer">
                 <MessageCircle className="h-4 w-4" /> WhatsApp
               </a>
             )}

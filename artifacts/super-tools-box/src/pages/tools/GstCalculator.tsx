@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { indianAmount } from "@/lib/format";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,7 +33,7 @@ export default function GstCalculator() {
   const cgst = gstAmount / 2;
   const sgst = gstAmount / 2;
 
-  const fmt = (n: number) => "₹" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fmt = (n: number) => "₹" + indianAmount(n);
 
   const copyAll = () => {
     const text = `Original Amount: ${fmt(base)}\nDiscount (${discount}%): -${fmt(discountAmt)}\nAfter Discount: ${fmt(afterDiscount)}\nGST (${gstRate}%): ${fmt(gstAmount)}\n  CGST (${gstRate/2}%): ${fmt(cgst)}\n  SGST (${gstRate/2}%): ${fmt(sgst)}\nTotal: ${fmt(totalAmount)}`;

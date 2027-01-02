@@ -13,11 +13,14 @@ const shift = (char: string, lower: number, upper: number) => {
   return char;
 };
 
+// Seven double-struck capitals live outside the main Unicode block.
+const DOUBLE_CAPITALS: Record<string, string> = { C: "ℂ", H: "ℍ", N: "ℕ", P: "ℙ", Q: "ℚ", R: "ℝ", Z: "ℤ" };
+
 const STYLES: { name: string; fn: (s: string) => string }[] = [
   { name: "𝐁𝐨𝐥𝐝", fn: (s) => [...s].map((c) => shift(c, 0x1D41A, 0x1D400)).join("") },
   { name: "𝘐𝘵𝘢𝘭𝘪𝘤", fn: (s) => [...s].map((c) => { const lc = c.charCodeAt(0); if (lc >= 97 && lc <= 122) return String.fromCodePoint(lc - 97 + 0x1D622); if (lc >= 65 && lc <= 90) return String.fromCodePoint(lc - 65 + 0x1D608); return c; }).join("") },
   { name: "𝑺𝒄𝒓𝒊𝒑𝒕", fn: (s) => [...s].map((c) => shift(c, 0x1D4EA, 0x1D4D0)).join("") },
-  { name: "𝕯𝖔𝖚𝖇𝖑𝖊", fn: (s) => [...s].map((c) => shift(c, 0x1D552, 0x1D538)).join("") },
+  { name: "𝔻𝕠𝕦𝕓𝕝𝕖", fn: (s) => [...s].map((c) => DOUBLE_CAPITALS[c] ?? shift(c, 0x1D552, 0x1D538)).join("") },
   { name: "𝔊𝔬𝔱𝔥𝔦𝔠", fn: (s) => [...s].map((c) => shift(c, 0x1D586, 0x1D56C)).join("") },
   { name: "🄼🄾🄽🄾", fn: (s) => [...s].map((c) => shift(c, 0x1D68A, 0x1D670)).join("") },
   { name: "Ⓒⓘⓡⓒⓛⓔ", fn: (s) => [...s].map((c) => { const lc = c.charCodeAt(0); if (lc >= 97 && lc <= 122) return String.fromCodePoint(lc - 97 + 0x24D0); if (lc >= 65 && lc <= 90) return String.fromCodePoint(lc - 65 + 0x24B6); return c; }).join("") },

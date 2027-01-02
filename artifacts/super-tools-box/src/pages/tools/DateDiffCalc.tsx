@@ -4,16 +4,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Copy, Check } from "lucide-react";
+import { todayIso } from "@/lib/format";
 
 function isWeekend(d: Date) {
   const day = d.getDay();
   return day === 0 || day === 6;
 }
 
+/** Counts Mon-Fri from the start date up to, but not including, the end date. */
 function workingDays(start: Date, end: Date): number {
   let count = 0;
   const cur = new Date(start);
-  while (cur <= end) {
+  while (cur < end) {
     if (!isWeekend(cur)) count++;
     cur.setDate(cur.getDate() + 1);
   }
@@ -21,13 +23,13 @@ function workingDays(start: Date, end: Date): number {
 }
 
 export default function DateDiffCalc() {
-  const today = new Date().toISOString().split("T")[0];
+  const today = todayIso();
   const [d1, setD1] = useState(today);
   const [d2, setD2] = useState(today);
   const [copied, setCopied] = useState(false);
 
-  const start = new Date(d1);
-  const end = new Date(d2);
+  const start = new Date(`${d1}T00:00:00`);
+  const end = new Date(`${d2}T00:00:00`);
   const diff = Math.abs(end.getTime() - start.getTime());
   const totalDays = Math.round(diff / (1000 * 60 * 60 * 24));
   const weeks = Math.floor(totalDays / 7);
@@ -40,7 +42,7 @@ export default function DateDiffCalc() {
   const hasResult = d1 && d2 && totalDays >= 0;
 
   const resultText = hasResult
-    ? `Date 1: ${d1}\nDate 2: ${d2}\n\nResults:\n• Total Days: ${totalDays}\n• Weeks: ${weeks} weeks ${remainDays} days\n• Months (approx): ${months}\n• Years (approx): ${years}\n• Working Days (Mon-Fri): ${workDays}\n• Weekends: ${weekends}`
+    ? `Date 1: ${d1}\nDate 2: ${d2}\n\nResults:\n• Total Days: ${totalDays}\n• Weeks: ${weeks} weeks ${remainDays} days\n• Months (approx): ${months}\n• Years (approx): ${years}\n• Working Days (Mon-Fri): ${workDays}\n• Weekend Days: ${weekends}`
     : "";
 
   const copy = () => {
@@ -57,7 +59,7 @@ export default function DateDiffCalc() {
       instructions={
         <ul className="list-disc pl-5 space-y-1">
           <li>Select any two dates to calculate the difference.</li>
-          <li>Working days count only Mon–Fri (no holidays).</li>
+          <li>Working days count only Mon–Fri. Public holidays are not removed.</li>
           <li>Use "Set Today" to quickly set the current date.</li>
         </ul>
       }
@@ -87,7 +89,7 @@ export default function DateDiffCalc() {
                 { label: "Approx. Months", val: months.toString(), color: "bg-muted" },
                 { label: "Approx. Years", val: years, color: "bg-muted" },
                 { label: "Working Days", val: workDays.toString(), color: "bg-green-500/10 border-green-500/30" },
-                { label: "Weekends", val: weekends.toString(), color: "bg-amber-500/10 border-amber-500/30" },
+                { label: "Weekend Days", val: weekends.toString(), color: "bg-amber-500/10 border-amber-500/30" },
               ].map((r) => (
                 <div key={r.label} className={`rounded-xl border p-4 text-center ${r.color}`}>
                   <p className="text-xs text-muted-foreground mb-1">{r.label}</p>
@@ -96,11 +98,12 @@ export default function DateDiffCalc() {
               ))}
             </div>
 
-            {totalDays > 0 && (
-              <p className="text-sm text-muted-foreground text-center">
-                {start < end ? `${d2} is ${totalDays} days after ${d1}` : start > end ? `${d1} is ${totalDays} days after ${d2}` : "Both dates are the same"}
-              </p>
-            )}
+            <p className="text-sm text-muted-foreground text-center">
+              {start < end ? `${d2} is ${totalDays} days after ${d1}` : start > end ? `${d1} is ${totalDays} days after ${d2}` : "Both dates are the same"}
+            </p>
+            <p className="text-xs text-muted-foreground text-center">
+              The start date is counted and the end date is not, so working days and weekend days add up to the total.
+            </p>
 
             <Button variant="outline" className="w-full gap-2" onClick={copy}>
               {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}

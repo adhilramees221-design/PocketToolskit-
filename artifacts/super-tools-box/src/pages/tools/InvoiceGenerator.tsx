@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { indianAmount, todayIso } from "@/lib/format";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,7 +18,7 @@ export default function InvoiceGenerator() {
   const [clientEmail, setClientEmail] = useState("");
   const [yourName, setYourName] = useState("");
   const [invoiceNo, setInvoiceNo] = useState(`INV-${Date.now().toString().slice(-6)}`);
-  const [date, setDate] = useState(new Date().toISOString().split("T")[0]);
+  const [date, setDate] = useState(todayIso());
   const [items, setItems] = useState<LineItem[]>([{ id: 1, desc: "", qty: "1", rate: "" }]);
   const [notes, setNotes] = useState("");
   const [generating, setGenerating] = useState(false);
@@ -27,8 +28,12 @@ export default function InvoiceGenerator() {
   const updateItem = (id: number, field: keyof LineItem, val: string) =>
     setItems((p) => p.map((i) => (i.id === id ? { ...i, [field]: val } : i)));
 
+  // The built-in PDF fonts can only print Western European letters.
+  const hasUnprintable = [yourName, clientName, clientEmail, invoiceNo, notes, ...items.map((i) => i.desc)]
+    .some((value) => /[^\u0000-\u00ff]/.test(value));
+
   const total = items.reduce((s, i) => s + (parseFloat(i.qty) || 0) * (parseFloat(i.rate) || 0), 0);
-  const fmt = (n: number) => "₹" + n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const fmt = (n: number) => "₹" + indianAmount(n);
 
   const generatePDF = async () => {
     setGenerating(true);
@@ -70,28 +75,38 @@ export default function InvoiceGenerator() {
       doc.setFontSize(10);
       doc.text("Description", margin + 2, y + 6);
       doc.text("Qty", 120, y + 6);
-      doc.text("Rate (₹)", 135, y + 6);
-      doc.text("Amount (₹)", 158, y + 6);
+      doc.text("Rate (Rs)", 134, y + 6);
+      doc.text("Amount (Rs)", 160, y + 6);
       y += 12;
 
       doc.setFont("helvetica", "normal");
+      const nextPageIfNeeded = (height: number) => {
+        if (y + height > 280) {
+          doc.addPage();
+          y = margin;
+        }
+      };
       items.forEach((item) => {
         const amt = (parseFloat(item.qty) || 0) * (parseFloat(item.rate) || 0);
-        doc.text(item.desc || "-", margin + 2, y);
-        doc.text(item.qty, 122, y);
-        doc.text((parseFloat(item.rate) || 0).toFixed(2), 137, y);
-        doc.text(amt.toFixed(2), 160, y);
-        y += 8;
+        const lines: string[] = doc.splitTextToSize(item.desc || "-", 92);
+        nextPageIfNeeded(lines.length * 5 + 5);
+        doc.text(lines, margin + 2, y);
+        doc.text(item.qty || "0", 122, y);
+        doc.text(indianAmount(parseFloat(item.rate) || 0), 134, y);
+        doc.text(indianAmount(amt), 160, y);
+        y += lines.length * 5 + 3;
         doc.setDrawColor(220, 220, 220);
         doc.line(margin, y - 2, 190, y - 2);
+        y += 3;
       });
-
+      nextPageIfNeeded(45);
       y += 5;
       doc.setFont("helvetica", "bold");
       doc.setFontSize(12);
       doc.setFillColor(237, 233, 254);
-      doc.rect(130, y, 60, 10, "F");
-      doc.text(`Total: ${fmt(total)}`, 132, y + 7);
+      doc.rect(115, y, 75, 10, "F");
+      // The built-in PDF fonts have no rupee sign.
+      doc.text(`Total: Rs. ${indianAmount(total)}`, 118, y + 7);
       y += 20;
 
       if (notes) {
@@ -115,7 +130,7 @@ export default function InvoiceGenerator() {
         <ul className="list-disc pl-5 space-y-1">
           <li>Fill in your name, client name, and line items.</li>
           <li>Add multiple items using "Add Line Item".</li>
-          <li>Click "Download Invoice PDF" to generate and save. 100% offline – no data shared.</li>
+          <li>Click "Download Invoice PDF". The PDF is made in your browser, and your details are not uploaded.</li>
         </ul>
       }
     >
@@ -180,6 +195,12 @@ export default function InvoiceGenerator() {
           <span className="font-bold text-lg">Total Amount</span>
           <span className="font-bold text-2xl text-primary">{fmt(total)}</span>
         </div>
+
+        {hasUnprintable && (
+          <p role="alert" className="text-sm rounded-lg bg-amber-500/10 border border-amber-500/30 px-3 py-2">
+            The PDF can print English letters only. Please write Malayalam text, emoji and the ₹ sign in English.
+          </p>
+        )}
 
         <Button className="w-full gap-2" size="lg" onClick={generatePDF} disabled={generating}>
           <Download className="h-5 w-5" />

@@ -228,7 +228,7 @@ export const toolGuides: Record<string, ToolGuide> = {
   "date-diff": {
     about: [
       "Count the days between two dates, with weeks, approximate months and years, and Monday to Friday working days. Useful for notice periods, project plans and countdowns.",
-      "The total is the gap between the two dates, while the working day count includes both the start and end dates, so for short ranges compare the figures carefully. Public holidays are not excluded.",
+      "Every figure counts the start date but not the end date, so Monday to Friday is 4 days. If you need both dates included, as in many leave applications, choose the day after your last day as the end date. Public holidays are not excluded.",
     ],
     faqs: [
       ["Why are months approximate?", "Months have different lengths, so an average length is used."],

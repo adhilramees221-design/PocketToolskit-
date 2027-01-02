@@ -13,10 +13,11 @@ const SPEEDS = [
   { label: "2x Speed", factor: 2.0 },
 ];
 
-function fmt(mins: number) {
+function fmt(total: number) {
+  const mins = Math.round(total);
   const d = Math.floor(mins / (60 * 24));
   const h = Math.floor((mins % (60 * 24)) / 60);
-  const m = Math.round(mins % 60);
+  const m = mins % 60;
   if (d > 0) return `${d}d ${h}h ${m}m`;
   if (h > 0) return `${h}h ${m}m`;
   return `${m} min`;
@@ -48,7 +49,7 @@ export default function OttCalc() {
     { name: "Breaking Bad", eps: 62, dur: 47 },
     { name: "Money Heist", eps: 41, dur: 50 },
     { name: "Squid Game S1", eps: 9, dur: 55 },
-    { name: "Stranger Things", eps: 34, dur: 50 },
+    { name: "Stranger Things", eps: 42, dur: 65 },
     { name: "Friends (All)", eps: 236, dur: 22 },
   ];
 

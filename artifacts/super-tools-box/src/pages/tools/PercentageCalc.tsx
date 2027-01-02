@@ -57,7 +57,7 @@ export default function PercentageCalc() {
       instructions={
         <ul className="list-disc pl-5 space-y-1">
           <li><strong>Discount:</strong> Find final price after a % discount.</li>
-          <li><strong>Markup:</strong> Calculate selling price with profit margin.</li>
+          <li><strong>Markup:</strong> Add a percentage of the cost to get a selling price.</li>
           <li><strong>X% of Number:</strong> Find a percentage of any value.</li>
           <li><strong>What % is X of Y:</strong> Reverse-calculate the percentage.</li>
         </ul>

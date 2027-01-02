@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { todayIso } from "@/lib/format";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Copy, Check, Download, Trash2, Save } from "lucide-react";
@@ -14,14 +15,23 @@ export default function QuickNotes() {
   const charCount = text.length;
   const lineCount = text ? text.split("\n").length : 0;
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      localStorage.setItem(STORAGE_KEY, text);
+  const edit = (value: string) => {
+    setText(value);
+    setSaved(false);
+    try {
+      // Saved on every change, so closing the tab straight away loses nothing.
+      localStorage.setItem(STORAGE_KEY, value);
       setSaved(true);
-      setTimeout(() => setSaved(false), 1500);
-    }, 800);
+    } catch {
+      // Storage can be full or switched off; the note stays on screen.
+    }
+  };
+
+  useEffect(() => {
+    if (!saved) return;
+    const timer = setTimeout(() => setSaved(false), 1500);
     return () => clearTimeout(timer);
-  }, [text]);
+  }, [saved, text]);
 
   const copy = () => {
     navigator.clipboard.writeText(text);
@@ -33,7 +43,7 @@ export default function QuickNotes() {
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `notes-${new Date().toISOString().slice(0, 10)}.txt`;
+    a.download = `notes-${todayIso()}.txt`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -85,9 +95,9 @@ export default function QuickNotes() {
 
         <textarea
           className="w-full min-h-[350px] p-4 rounded-xl border bg-muted/30 text-sm font-mono resize-y focus:outline-none focus:ring-2 focus:ring-primary/40 transition-shadow"
-          placeholder="Start typing your notes, tasks, or ideas here...&#10;&#10;💡 Tips:&#10;- [ ] Use checkboxes like this&#10;- Auto-saves as you type&#10;- Works offline"
+          placeholder="Start typing your notes, tasks, or ideas here...&#10;&#10;💡 Tips:&#10;- [ ] Use checkboxes like this&#10;- Auto-saves as you type"
           value={text}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => edit(e.target.value)}
         />
       </div>
     </ToolLayout>

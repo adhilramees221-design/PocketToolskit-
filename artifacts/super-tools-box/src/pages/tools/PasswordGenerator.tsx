@@ -7,6 +7,15 @@ import { Label } from "@/components/ui/label";
 import { Copy, RefreshCw, Check } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
+type Options = { uppercase: boolean; lowercase: boolean; numbers: boolean; symbols: boolean };
+
+const selectedSets = (options: Options) => [
+  options.uppercase ? "ABCDEFGHIJKLMNOPQRSTUVWXYZ" : "",
+  options.lowercase ? "abcdefghijklmnopqrstuvwxyz" : "",
+  options.numbers ? "0123456789" : "",
+  options.symbols ? "!@#$%^&*()_+~`|}{[]:;?><,./-=" : "",
+].filter(Boolean);
+
 export default function PasswordGenerator() {
   const [password, setPassword] = useState("");
   const [length, setLength] = useState([16]);
@@ -20,25 +29,20 @@ export default function PasswordGenerator() {
   const { toast } = useToast();
 
   const generatePassword = useCallback(() => {
-    let charset = "";
-    if (options.uppercase) charset += "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-    if (options.lowercase) charset += "abcdefghijklmnopqrstuvwxyz";
-    if (options.numbers) charset += "0123456789";
-    if (options.symbols) charset += "!@#$%^&*()_+~`|}{[]:;?><,./-=";
-
+    const sets = selectedSets(options);
+    const charset = sets.join("");
     if (charset === "") {
       setPassword("");
       return;
     }
 
     let newPassword = "";
-    const array = new Uint32Array(length[0]);
-    window.crypto.getRandomValues(array);
-    
-    for (let i = 0; i < length[0]; i++) {
-      newPassword += charset[array[i] % charset.length];
-    }
-    
+    // Repeat until every selected type appears, because many sites insist on it.
+    do {
+      const array = new Uint32Array(length[0]);
+      window.crypto.getRandomValues(array);
+      newPassword = Array.from(array, (value) => charset[value % charset.length]).join("");
+    } while (!sets.every((set) => [...newPassword].some((char) => set.includes(char))));
     setPassword(newPassword);
     setCopied(false);
   }, [length, options]);
@@ -62,20 +66,11 @@ export default function PasswordGenerator() {
     }
   };
 
-  const calculateStrength = () => {
-    if (!password) return 0;
-    let score = 0;
-    if (password.length > 8) score += 1;
-    if (password.length > 12) score += 1;
-    if (options.uppercase && options.lowercase) score += 1;
-    if (options.numbers) score += 1;
-    if (options.symbols) score += 1;
-    return score;
-  };
-
-  const strength = calculateStrength();
-  const strengthColor = ["bg-red-500", "bg-orange-500", "bg-yellow-500", "bg-emerald-500", "bg-emerald-600"][Math.min(strength, 4)];
-  const strengthLabel = ["Weak", "Fair", "Good", "Strong", "Very Strong"][Math.min(strength, 4)];
+  // Bits of randomness: length times log2 of the number of possible characters
+  const bits = password ? password.length * Math.log2(selectedSets(options).join("").length || 1) : 0;
+  const strength = [45, 60, 75, 95].filter((limit) => bits >= limit).length;
+  const strengthColor = ["bg-red-500", "bg-orange-500", "bg-yellow-500", "bg-emerald-500", "bg-emerald-600"][strength];
+  const strengthLabel = ["Weak", "Fair", "Good", "Strong", "Very Strong"][strength];
 
   return (
     <ToolLayout toolId="pass-gen" 
@@ -113,7 +108,7 @@ export default function PasswordGenerator() {
               {[0, 1, 2, 3, 4].map(level => (
                 <div 
                   key={level} 
-                  className={`flex-1 rounded-full ${level < strength ? strengthColor : 'bg-muted'}`}
+                  className={`flex-1 rounded-full ${level <= strength ? strengthColor : 'bg-muted'}`}
                 />
               ))}
             </div>

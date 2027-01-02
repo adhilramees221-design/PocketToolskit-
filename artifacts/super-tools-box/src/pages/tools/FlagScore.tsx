@@ -380,12 +380,12 @@ function FlagResultCard({ result, ref }: { result: FlagResult; ref: React.RefObj
         <div style={{ padding: "18px", borderRight: "1px solid rgba(255,255,255,.1)", backgroundColor: "rgba(52,211,153,.08)" }}>
           <p style={{ margin: 0, color: "#a7f3d0", fontSize: "11px", fontWeight: 800, letterSpacing: ".1em" }}>GREEN FLAGS</p>
           <p style={{ margin: "5px 0 0", color: "#34d399", fontSize: "34px", fontWeight: 900 }}>{result.greenPercentage}%</p>
-          <p style={{ margin: 0, color: "#94a3b8", fontSize: "11px" }}>{result.greenCount} traits</p>
+          <p style={{ margin: 0, color: "#94a3b8", fontSize: "11px" }}>{result.greenCount} {result.greenCount === 1 ? "trait" : "traits"}</p>
         </div>
         <div style={{ padding: "18px", backgroundColor: "rgba(251,113,133,.08)" }}>
           <p style={{ margin: 0, color: "#fecdd3", fontSize: "11px", fontWeight: 800, letterSpacing: ".1em" }}>RED FLAGS</p>
           <p style={{ margin: "5px 0 0", color: "#fb7185", fontSize: "34px", fontWeight: 900 }}>{result.redPercentage}%</p>
-          <p style={{ margin: 0, color: "#94a3b8", fontSize: "11px" }}>{result.redCount} traits</p>
+          <p style={{ margin: 0, color: "#94a3b8", fontSize: "11px" }}>{result.redCount} {result.redCount === 1 ? "trait" : "traits"}</p>
         </div>
       </div>
       <div style={{ borderRadius: "14px", backgroundColor: "rgba(255,255,255,.06)", padding: "16px", textAlign: "left" }}>

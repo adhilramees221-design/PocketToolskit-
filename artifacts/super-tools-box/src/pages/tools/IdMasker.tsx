@@ -3,13 +3,26 @@ import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Upload, Download, Square, RotateCcw } from "lucide-react";
 
+type Box = { x: number; y: number; w: number; h: number };
+
 export default function IdMasker() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [imgLoaded, setImgLoaded] = useState(false);
-  const [isDragging, setIsDragging] = useState(false);
-  const [startPos, setStartPos] = useState({ x: 0, y: 0 });
+  const [fileError, setFileError] = useState("");
   const imgRef = useRef<HTMLImageElement | null>(null);
-  const historyRef = useRef<ImageData[]>([]);
+  const boxesRef = useRef<Box[]>([]);
+  const draftRef = useRef<Box | null>(null);
+
+  /** Draws the picture with every box, so a hidden part can never show again by accident. */
+  const redraw = () => {
+    const canvas = canvasRef.current;
+    if (!canvas || !imgRef.current) return;
+    const ctx = canvas.getContext("2d")!;
+    ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#000000";
+    const boxes = draftRef.current ? [...boxesRef.current, draftRef.current] : boxesRef.current;
+    boxes.forEach((box) => ctx.fillRect(box.x, box.y, box.w, box.h));
+  };
 
   const loadImage = (file: File) => {
     const reader = new FileReader();
@@ -22,11 +35,13 @@ export default function IdMasker() {
         const scale = img.width > maxW ? maxW / img.width : 1;
         canvas.width = img.width * scale;
         canvas.height = img.height * scale;
-        const ctx = canvas.getContext("2d")!;
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        historyRef.current = [];
+        boxesRef.current = [];
+        draftRef.current = null;
+        redraw();
+        setFileError("");
         setImgLoaded(true);
       };
+      img.onerror = () => setFileError("This image could not be opened. Please try a JPG, PNG or WebP file.");
       img.src = e.target!.result as string;
     };
     reader.readAsDataURL(file);
@@ -43,122 +58,46 @@ export default function IdMasker() {
     };
   };
 
-  const saveHistory = () => {
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    historyRef.current = [...historyRef.current.slice(-9), ctx.getImageData(0, 0, canvas.width, canvas.height)];
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    if (!imgLoaded || !e.isPrimary) return;
+    // Keep following the finger or mouse even when it leaves the picture.
+    e.currentTarget.setPointerCapture(e.pointerId);
+    draftRef.current = { ...getCanvasPos(e.clientX, e.clientY), w: 0, h: 0 };
   };
 
-  // Mouse events
-  const onMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!imgLoaded) return;
-    saveHistory();
-    setIsDragging(true);
-    setStartPos(getCanvasPos(e.clientX, e.clientY));
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const draft = draftRef.current;
+    if (!draft || !e.isPrimary) return;
+    const pos = getCanvasPos(e.clientX, e.clientY);
+    draft.w = pos.x - draft.x;
+    draft.h = pos.y - draft.y;
+    redraw();
   };
 
-  const onMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!isDragging || !imgRef.current) return;
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
-    // Redraw all history masks first (simplified: just show live preview)
-    const curr = getCanvasPos(e.clientX, e.clientY);
-    ctx.fillStyle = "rgba(0,0,0,0.85)";
-    ctx.fillRect(startPos.x, startPos.y, curr.x - startPos.x, curr.y - startPos.y);
-  };
-
-  const onMouseUp = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (!isDragging) return;
-    setIsDragging(false);
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    const curr = getCanvasPos(e.clientX, e.clientY);
-    if (imgRef.current) ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
-    // Replay saved state + new box
-    if (historyRef.current.length > 0) {
-      ctx.putImageData(historyRef.current[historyRef.current.length - 1], 0, 0);
-    }
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(startPos.x, startPos.y, curr.x - startPos.x, curr.y - startPos.y);
-    // Save the new state
-    historyRef.current = [...historyRef.current, ctx.getImageData(0, 0, canvas.width, canvas.height)];
-  };
-
-  // Touch events for mobile
-  const onTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (!imgLoaded) return;
-    e.preventDefault();
-    saveHistory();
-    setIsDragging(true);
-    const touch = e.touches[0];
-    setStartPos(getCanvasPos(touch.clientX, touch.clientY));
-  };
-
-  const onTouchMove = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDragging || !imgRef.current) return;
-    e.preventDefault();
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    const touch = e.touches[0];
-    const curr = getCanvasPos(touch.clientX, touch.clientY);
-    // Show live preview
-    if (historyRef.current.length > 0) {
-      ctx.putImageData(historyRef.current[historyRef.current.length - 1], 0, 0);
-    } else {
-      ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
-    }
-    ctx.fillStyle = "rgba(0,0,0,0.85)";
-    ctx.fillRect(startPos.x, startPos.y, curr.x - startPos.x, curr.y - startPos.y);
-  };
-
-  const onTouchEnd = (e: React.TouchEvent<HTMLCanvasElement>) => {
-    if (!isDragging) return;
-    e.preventDefault();
-    setIsDragging(false);
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    const touch = e.changedTouches[0];
-    const curr = getCanvasPos(touch.clientX, touch.clientY);
-    if (historyRef.current.length > 0) {
-      ctx.putImageData(historyRef.current[historyRef.current.length - 1], 0, 0);
-    }
-    ctx.fillStyle = "#000000";
-    ctx.fillRect(startPos.x, startPos.y, curr.x - startPos.x, curr.y - startPos.y);
-    historyRef.current = [...historyRef.current, ctx.getImageData(0, 0, canvas.width, canvas.height)];
+  const onPointerEnd = (e: React.PointerEvent<HTMLCanvasElement>) => {
+    const draft = draftRef.current;
+    if (!draft || !e.isPrimary) return;
+    draftRef.current = null;
+    // A plain tap is not a box.
+    if (Math.abs(draft.w) > 3 && Math.abs(draft.h) > 3) boxesRef.current.push(draft);
+    redraw();
   };
 
   const undo = () => {
-    if (historyRef.current.length < 2) {
-      // Reset to original
-      if (imgRef.current) {
-        const canvas = canvasRef.current!;
-        const ctx = canvas.getContext("2d")!;
-        ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
-        historyRef.current = [];
-      }
-      return;
-    }
-    historyRef.current = historyRef.current.slice(0, -1);
-    const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    ctx.putImageData(historyRef.current[historyRef.current.length - 1], 0, 0);
+    boxesRef.current.pop();
+    redraw();
   };
 
   const addAutoMask = () => {
-    if (!imgRef.current) return;
-    saveHistory();
     const canvas = canvasRef.current!;
-    const ctx = canvas.getContext("2d")!;
-    if (historyRef.current.length > 0) {
-      ctx.putImageData(historyRef.current[historyRef.current.length - 1], 0, 0);
-    } else {
-      ctx.drawImage(imgRef.current, 0, 0, canvas.width, canvas.height);
-    }
-    ctx.fillStyle = "#000000";
-    // Mask Aadhaar number area (bottom-center)
-    ctx.fillRect(canvas.width * 0.1, canvas.height * 0.63, canvas.width * 0.55, canvas.height * 0.13);
-    historyRef.current = [...historyRef.current, ctx.getImageData(0, 0, canvas.width, canvas.height)];
+    // Aadhaar number area (bottom-center)
+    boxesRef.current.push({
+      x: canvas.width * 0.1,
+      y: canvas.height * 0.63,
+      w: canvas.width * 0.55,
+      h: canvas.height * 0.13,
+    });
+    redraw();
   };
 
   const download = () => {
@@ -177,7 +116,7 @@ export default function IdMasker() {
           <li>Upload your Aadhaar, PAN, Passport, or Voter ID image.</li>
           <li><strong>Desktop:</strong> Click and drag on the image to draw a black redaction box.</li>
           <li><strong>Mobile:</strong> Touch and drag on the image to draw a blackout box.</li>
-          <li>Use "Auto-Mask" to quickly hide the Aadhaar number area automatically.</li>
+          <li>"Auto-Mask" covers the usual place of the Aadhaar number. Check that it covers yours.</li>
           <li>Use "Undo" to remove the last mask. Download to save. <strong>100% private — no server upload.</strong></li>
         </ul>
       }
@@ -195,6 +134,8 @@ export default function IdMasker() {
           <input id="idFileInput" type="file" accept="image/*" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) loadImage(f); }} />
         </div>
+
+        {fileError && <p role="alert" className="text-sm text-destructive">{fileError}</p>}
 
         {imgLoaded && (
           <div className="flex flex-wrap gap-2">
@@ -220,13 +161,10 @@ export default function IdMasker() {
           ref={canvasRef}
           className={`max-w-full rounded-xl border shadow-sm touch-none ${imgLoaded ? "cursor-crosshair" : "hidden"}`}
           style={{ maxHeight: "500px" }}
-          onMouseDown={onMouseDown}
-          onMouseMove={onMouseMove}
-          onMouseUp={onMouseUp}
-          onMouseLeave={() => setIsDragging(false)}
-          onTouchStart={onTouchStart}
-          onTouchMove={onTouchMove}
-          onTouchEnd={onTouchEnd}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerEnd}
+          onPointerCancel={onPointerEnd}
         />
       </div>
     </ToolLayout>

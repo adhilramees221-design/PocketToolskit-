@@ -114,7 +114,7 @@ export default function FoodSpinner() {
                 {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Copied!" : "Copy"}
               </Button>
-              <Button size="sm" className="gap-1 bg-green-600 hover:bg-green-700" onClick={shareWA}>
+              <Button size="sm" className="gap-1 bg-green-700 hover:bg-green-800 text-white" onClick={shareWA}>
                 <Share2 className="h-4 w-4" /> Share on WhatsApp
               </Button>
             </div>

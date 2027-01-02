@@ -44,9 +44,7 @@ export default function TextCounter() {
         newText = text.toLowerCase();
         break;
       case 'title':
-        newText = text.toLowerCase().split(' ').map(word => 
-          word.charAt(0).toUpperCase() + word.slice(1)
-        ).join(' ');
+        newText = text.toLowerCase().replace(/(^|\s)\S/g, c => c.toUpperCase());
         break;
       case 'sentence':
         newText = text.toLowerCase().replace(/(^\s*\w|[\.\!\?]\s*\w)/g, c => c.toUpperCase());

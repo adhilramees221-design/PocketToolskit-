@@ -3,7 +3,7 @@ import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ExternalLink } from "lucide-react";
+import { Check, Copy, ExternalLink } from "lucide-react";
 
 const COUNTRY_CODES = [
   { code: "91", name: "🇮🇳 India (+91)" },
@@ -24,16 +24,38 @@ export default function WhatsAppChat() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const handleOpen = () => {
-    const digits = phone.replace(/\D/g, "");
-    if (!digits || digits.length < 6) {
+  const [copied, setCopied] = useState(false);
+
+  // Accept "+91 98765 43210" and "098765 43210" as well as the plain number.
+  const compact = phone.replace(/[^\d+]/g, "");
+  const international = [`+${countryCode}`, `00${countryCode}`].find((prefix) => compact.startsWith(prefix));
+  const digits = (international ? compact.slice(international.length) : compact)
+    .replace(/\D/g, "")
+    .replace(/^0+/, "");
+  const link = `https://wa.me/${countryCode}${digits}${message.trim() ? `?text=${encodeURIComponent(message)}` : ""}`;
+
+  const isValid = () => {
+    if (digits.length < 6) {
       setError("Please enter a valid phone number.");
-      return;
+      return false;
     }
     setError("");
-    const full = countryCode + digits;
-    const encoded = encodeURIComponent(message);
-    window.open(`https://wa.me/${full}${encoded ? "?text=" + encoded : ""}`, "_blank", "noopener");
+    return true;
+  };
+
+  const handleOpen = () => {
+    if (isValid()) window.open(link, "_blank", "noopener");
+  };
+
+  const copyLink = async () => {
+    if (!isValid()) return;
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setError("The link could not be copied. Please select it and copy it yourself.");
+    }
   };
 
   return (
@@ -43,7 +65,7 @@ export default function WhatsAppChat() {
         <ul className="list-disc pl-5">
           <li>Select country code and enter phone number (no need to save the contact).</li>
           <li>Optionally type a pre-filled message.</li>
-          <li>Click "Open Chat" — WhatsApp will open directly in a new tab.</li>
+          <li>Click "Open WhatsApp Chat" to start, or "Copy Link" to share the link.</li>
         </ul>
       }
     >
@@ -86,13 +108,19 @@ export default function WhatsAppChat() {
           />
         </div>
 
-        {phone && (
-          <div className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2 font-mono">
-            wa.me/{countryCode}{phone.replace(/\D/g, "")}
+        {digits && (
+          <div className="space-y-2">
+            <div className="text-xs text-muted-foreground bg-muted rounded-lg px-3 py-2 font-mono break-all">
+              {link.replace("https://", "")}
+            </div>
+            <Button variant="outline" onClick={copyLink} className="w-full gap-2">
+              {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
+              {copied ? "Copied!" : "Copy Link"}
+            </Button>
           </div>
         )}
 
-        <Button onClick={handleOpen} size="lg" className="w-full gap-2 text-base font-semibold bg-[#25D366] hover:bg-[#1ebe5a] text-white">
+        <Button onClick={handleOpen} size="lg" className="w-full gap-2 text-base font-semibold bg-[#25D366] hover:bg-[#1ebe5a] text-slate-950">
           <ExternalLink className="h-5 w-5" /> Open WhatsApp Chat
         </Button>
       </div>

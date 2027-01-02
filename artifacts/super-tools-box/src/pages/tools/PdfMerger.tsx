@@ -1,7 +1,7 @@
 import { useState, useCallback } from "react";
 import { ToolLayout } from "@/components/ToolLayout";
 import { Button } from "@/components/ui/button";
-import { FilePlus2, Download, X, GripVertical, Loader2 } from "lucide-react";
+import { FilePlus2, Download, X, Loader2 } from "lucide-react";
 
 interface PdfFile {
   id: string;
@@ -19,7 +19,7 @@ export default function PdfMerger() {
   const addFiles = useCallback((selected: FileList | null) => {
     if (!selected) return;
     const newFiles: PdfFile[] = Array.from(selected)
-      .filter((f) => f.type === "application/pdf")
+      .filter((f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name))
       .map((f) => ({
         id: `${f.name}-${f.lastModified}-${Math.random()}`,
         name: f.name,
@@ -89,26 +89,25 @@ export default function PdfMerger() {
           <FilePlus2 className="h-8 w-8 text-muted-foreground mb-2" />
           <span className="text-sm font-semibold">Click to Add PDF Files</span>
           <span className="text-xs text-muted-foreground">You can add multiple files</span>
-          <input type="file" accept="application/pdf" multiple className="hidden" onChange={(e) => addFiles(e.target.files)} />
+          <input type="file" accept="application/pdf" multiple className="hidden" onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
         </label>
 
         {/* File list */}
         {files.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-muted-foreground">{files.length} file{files.length > 1 ? "s" : ""} · drag to reorder</p>
+            <p className="text-sm font-semibold text-muted-foreground">{files.length} file{files.length > 1 ? "s" : ""} · use the arrows to change the order</p>
             {files.map((f, idx) => (
               <div key={f.id} className="flex items-center gap-3 bg-muted rounded-xl px-3 py-3 border">
                 <div className="flex flex-col gap-0.5">
-                  <button onClick={() => moveUp(idx)} disabled={idx === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 leading-none text-xs">▲</button>
-                  <button onClick={() => moveDown(idx)} disabled={idx === files.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 leading-none text-xs">▼</button>
+                  <button aria-label={`Move ${f.name} up`} onClick={() => moveUp(idx)} disabled={idx === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 leading-none text-xs p-1">▲</button>
+                  <button aria-label={`Move ${f.name} down`} onClick={() => moveDown(idx)} disabled={idx === files.length - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 leading-none text-xs p-1">▼</button>
                 </div>
-                <GripVertical className="h-4 w-4 text-muted-foreground shrink-0" />
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium truncate">{f.name}</p>
                   <p className="text-xs text-muted-foreground">{f.size}</p>
                 </div>
                 <span className="text-xs text-muted-foreground font-mono shrink-0">#{idx + 1}</span>
-                <button onClick={() => removeFile(f.id)} className="text-muted-foreground hover:text-destructive ml-1">
+                <button aria-label={`Remove ${f.name}`} onClick={() => removeFile(f.id)} className="text-muted-foreground hover:text-destructive ml-1">
                   <X className="h-4 w-4" />
                 </button>
               </div>

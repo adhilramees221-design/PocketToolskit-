@@ -10,6 +10,7 @@ export default function EmiCalculator() {
   const [years, setYears] = useState<number>(5);
 
   const calculateEMI = () => {
+    if (!(principal > 0) || !(years > 0) || !(rate >= 0)) return 0;
     const p = principal;
     const r = rate / 12 / 100;
     const n = years * 12;
@@ -22,7 +23,8 @@ export default function EmiCalculator() {
 
   const emi = calculateEMI();
   const totalPayment = emi * years * 12;
-  const totalInterest = totalPayment - principal;
+  const totalInterest = totalPayment ? totalPayment - principal : 0;
+  const principalShare = totalPayment ? (principal / totalPayment) * 100 : 100;
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-IN', {
@@ -59,7 +61,8 @@ export default function EmiCalculator() {
             />
             <Input 
               type="number" 
-              value={principal} 
+              min="0"
+              value={principal || ""} 
               onChange={(e) => setPrincipal(Number(e.target.value))}
               className="mt-2"
             />
@@ -79,6 +82,7 @@ export default function EmiCalculator() {
             />
             <Input 
               type="number" 
+              min="0"
               value={rate} 
               onChange={(e) => setRate(Number(e.target.value))}
               className="mt-2"
@@ -100,7 +104,8 @@ export default function EmiCalculator() {
             />
             <Input 
               type="number" 
-              value={years} 
+              min="0"
+              value={years || ""} 
               onChange={(e) => setYears(Number(e.target.value))}
               className="mt-2"
             />
@@ -138,11 +143,11 @@ export default function EmiCalculator() {
             <div className="w-full flex h-4 rounded-full overflow-hidden mb-2 bg-primary-foreground/20">
               <div 
                 className="bg-white h-full" 
-                style={{ width: `${(principal / totalPayment) * 100}%` }}
+                style={{ width: `${principalShare}%` }}
               />
               <div 
                 className="bg-accent h-full" 
-                style={{ width: `${(totalInterest / totalPayment) * 100}%` }}
+                style={{ width: `${100 - principalShare}%` }}
               />
             </div>
             <div className="flex justify-between text-xs font-medium">

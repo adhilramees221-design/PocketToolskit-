@@ -47,7 +47,7 @@ export const toolsData: ToolItem[] = [
   {
     id: "img-comp",
     title: { en: "Image Compressor", ml: "ഇമേജ് കംപ്രസ്സർ" },
-    description: { en: "Compress images locally without losing quality.", ml: "ക്വാളിറ്റി നഷ്ടപ്പെടാതെ ചിത്രങ്ങൾ കംപ്രസ് ചെയ്യുക." },
+    description: { en: "Smaller file size with adjustable quality.", ml: "ക്വാളിറ്റി ക്രമീകരിച്ച് ചിത്രങ്ങളുടെ ഫയൽ സൈസ് കുറയ്ക്കുക." },
     category: "Media",
     icon: ImageIcon,
     color: "bg-blue-500",
@@ -162,7 +162,7 @@ export const toolsData: ToolItem[] = [
   {
     id: "id-mask",
     title: { en: "Aadhaar & ID Privacy Masker", ml: "ആധാർ & ഐഡി പ്രൈവസി മാസ്കർ" },
-    description: { en: "Blackout sensitive numbers on Aadhaar, PAN, Passport. 100% offline — nothing uploaded.", ml: "ആധാർ, PAN, പാസ്‌പോർട്ട് നമ്പറുകൾ സ്ക്രീനിൽ കറുപ്പിച്ച് ഡൗൺലോഡ് ചെയ്യുക." },
+    description: { en: "Blackout sensitive numbers on Aadhaar, PAN, Passport. Works in your browser — nothing uploaded.", ml: "ആധാർ, PAN, പാസ്‌പോർട്ട് നമ്പറുകൾ സ്ക്രീനിൽ കറുപ്പിച്ച് ഡൗൺലോഡ് ചെയ്യുക." },
     category: "Security",
     icon: ShieldCheck,
     color: "bg-gray-700",

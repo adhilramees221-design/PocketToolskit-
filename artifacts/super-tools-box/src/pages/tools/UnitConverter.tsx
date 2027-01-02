@@ -13,23 +13,23 @@ const conversions = {
     kilometers: 0.001,
     centimeters: 100,
     millimeters: 1000,
-    inches: 39.3701,
-    feet: 3.28084,
-    yards: 1.09361,
-    miles: 0.000621371,
+    inches: 1 / 0.0254,
+    feet: 1 / 0.3048,
+    yards: 1 / 0.9144,
+    miles: 1 / 1609.344,
   },
   Weight: {
     kilograms: 1,
     grams: 1000,
     milligrams: 1000000,
-    pounds: 2.20462,
-    ounces: 35.274,
+    pounds: 1 / 0.45359237,
+    ounces: 1 / 0.028349523125,
   },
   Area: {
     square_meters: 1,
     hectares: 0.0001,
-    acres: 0.000247105,
-    square_feet: 10.7639,
+    acres: 1 / 4046.8564224,
+    square_feet: 1 / 0.09290304,
   }
 };
 
@@ -56,12 +56,12 @@ export default function UnitConverter() {
     if (isNaN(val)) return "";
 
     if (unitType === "Temperature") {
-      if (fromUnit === "celsius" && toUnit === "fahrenheit") return ((val * 9/5) + 32).toFixed(4);
-      if (fromUnit === "fahrenheit" && toUnit === "celsius") return ((val - 32) * 5/9).toFixed(4);
-      if (fromUnit === "celsius" && toUnit === "kelvin") return (val + 273.15).toFixed(4);
-      if (fromUnit === "kelvin" && toUnit === "celsius") return (val - 273.15).toFixed(4);
-      if (fromUnit === "fahrenheit" && toUnit === "kelvin") return ((val - 32) * 5/9 + 273.15).toFixed(4);
-      if (fromUnit === "kelvin" && toUnit === "fahrenheit") return ((val - 273.15) * 9/5 + 32).toFixed(4);
+      if (fromUnit === "celsius" && toUnit === "fahrenheit") return String(parseFloat(((val * 9/5) + 32).toFixed(4)));
+      if (fromUnit === "fahrenheit" && toUnit === "celsius") return String(parseFloat(((val - 32) * 5/9).toFixed(4)));
+      if (fromUnit === "celsius" && toUnit === "kelvin") return String(parseFloat((val + 273.15).toFixed(4)));
+      if (fromUnit === "kelvin" && toUnit === "celsius") return String(parseFloat((val - 273.15).toFixed(4)));
+      if (fromUnit === "fahrenheit" && toUnit === "kelvin") return String(parseFloat(((val - 32) * 5/9 + 273.15).toFixed(4)));
+      if (fromUnit === "kelvin" && toUnit === "fahrenheit") return String(parseFloat(((val - 273.15) * 9/5 + 32).toFixed(4)));
       return val.toString();
     }
 
@@ -72,7 +72,7 @@ export default function UnitConverter() {
     const result = baseValue * rates[toUnit];
     
     // Format to avoid long decimals but keep precision
-    return parseFloat(result.toFixed(6)).toString();
+    return parseFloat(Math.abs(result) >= 1 ? result.toFixed(6) : result.toPrecision(6)).toString();
   };
 
   const getUnitOptions = () => {

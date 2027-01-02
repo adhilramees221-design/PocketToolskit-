@@ -247,8 +247,7 @@ export default function TapSpeedTest() {
           role="button"
           tabIndex={running ? 0 : -1}
           aria-label={running ? "Tap here to increase your score" : "Start the test to unlock the tap area"}
-          onMouseDown={registerTap}
-          onTouchStart={registerTap}
+          onPointerDown={registerTap}
           onKeyDown={(event) => {
             if ((event.key === "Enter" || event.key === " ") && running) {
               registerTap(event);

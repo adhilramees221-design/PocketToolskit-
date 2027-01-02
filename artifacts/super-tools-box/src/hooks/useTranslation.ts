@@ -4,6 +4,7 @@ export const translations = {
   en: {
     "nav.home": "Home",
     "nav.tools": "Tools",
+    "loading": "Loading…",
     "nav.guides": "Guides",
     "nav.terms": "Terms",
     "nav.disclaimer": "Disclaimer",
@@ -33,6 +34,7 @@ export const translations = {
   ml: {
     "nav.home": "ഹോം",
     "nav.tools": "ടൂളുകൾ",
+    "loading": "ലോഡ് ചെയ്യുന്നു…",
     "nav.guides": "ഗൈഡുകൾ",
     "nav.terms": "നിബന്ധനകൾ",
     "nav.disclaimer": "നിരാകരണം",

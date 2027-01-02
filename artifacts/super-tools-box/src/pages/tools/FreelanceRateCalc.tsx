@@ -13,9 +13,9 @@ export default function FreelanceRateCalc() {
   const [copied, setCopied] = useState(false);
 
   const inc = parseFloat(income) || 0;
-  const hrs = parseFloat(hours) || 1;
+  const hrs = parseFloat(hours) || 0;
   const exp = parseFloat(expenses) || 0;
-  const tax = parseFloat(taxPct) || 0;
+  const tax = Math.min(90, Math.max(0, parseFloat(taxPct) || 0));
 
   const monthlyNeed = inc + exp;
   const withTax = monthlyNeed / (1 - tax / 100);
@@ -44,8 +44,8 @@ export default function FreelanceRateCalc() {
       instructions={
         <ul className="list-disc pl-5 space-y-1">
           <li>Enter your desired take-home income, billable hours per week, and monthly expenses.</li>
-          <li>Tax % ensures your rate covers self-employment taxes.</li>
-          <li>The calculator accounts for non-billable time (meetings, revisions, admin).</li>
+          <li>The tax / savings % is a buffer that you choose.</li>
+          <li>Count only hours that clients pay for, not meetings, revisions or admin.</li>
           <li>Copy the full rate card and paste it into client proposals.</li>
         </ul>
       }

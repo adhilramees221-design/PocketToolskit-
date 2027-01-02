@@ -83,6 +83,7 @@ export default function BillWheel() {
               setResult(null);
             }}
             className="h-12"
+            disabled={spinning}
           />
           {nameList.length > 0 && (
             <div className="flex flex-wrap gap-1.5 mt-1">
@@ -105,6 +106,7 @@ export default function BillWheel() {
             {SCENARIOS.map((s, i) => (
               <button
                 key={i}
+                disabled={spinning}
                 onClick={() => { setScenario(i); setResult(null); }}
                 className={`text-left p-3 rounded-xl border text-sm font-medium transition-colors
                   ${scenario === i
@@ -152,7 +154,7 @@ export default function BillWheel() {
                 {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
                 {copied ? "Copied!" : "Copy Result"}
               </Button>
-              <Button size="sm" className="gap-1 bg-green-600 hover:bg-green-700" onClick={shareWA}>
+              <Button size="sm" className="gap-1 bg-green-700 hover:bg-green-800 text-white" onClick={shareWA}>
                 <Share2 className="h-4 w-4" /> Share on WhatsApp
               </Button>
             </div>

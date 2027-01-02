@@ -6,6 +6,7 @@ import { Upload, FileDown, X } from "lucide-react";
 export default function PdfConverter() {
   const [images, setImages] = useState<{ url: string; file: File }[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
+  const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -37,6 +38,7 @@ export default function PdfConverter() {
   const generatePDF = async () => {
     if (images.length === 0) return;
     setIsGenerating(true);
+    setError("");
     
     try {
       const { jsPDF } = await import("jspdf");
@@ -77,7 +79,12 @@ export default function PdfConverter() {
         canvas.width = img.width;
         canvas.height = img.height;
         const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0);
+        if (ctx) {
+          // Clear areas would turn black in a JPEG
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.drawImage(img, 0, 0);
+        }
         const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         
         pdf.addImage(dataUrl, 'JPEG', x, y, finalWidth, finalHeight);
@@ -86,6 +93,7 @@ export default function PdfConverter() {
       pdf.save(`document_${Date.now()}.pdf`);
     } catch (error) {
       console.error("PDF generation failed", error);
+      setError("The PDF could not be made. Please remove any image that does not show a preview and try again.");
     } finally {
       setIsGenerating(false);
     }
@@ -152,6 +160,7 @@ export default function PdfConverter() {
               ))}
             </div>
             
+            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
             <div className="flex justify-end pt-4">
               <Button 
                 onClick={generatePDF} 
